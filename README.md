@@ -14,7 +14,7 @@ cd car-editor
 ./abrir.sh
 ```
 
-La descarga ocupa unos 2 GB, casi todo coches. La primera vez tarda varios minutos en prepararse. Después abre en segundos, con el último coche que estuviste probando.
+La descarga son unos 630 MB, casi todo coches, y en disco ocupa unos 2,7 GB. La primera vez tarda varios minutos en prepararse. Después abre en segundos, con el último coche que estuviste probando.
 
 Los coches van en `listos/`, una carpeta por coche. Para usar los de una copia de Open City, sin moverlos:
 
