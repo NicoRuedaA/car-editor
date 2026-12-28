@@ -2,7 +2,7 @@
 
 Programa para ver, conducir y ajustar los coches de [Open City](https://github.com/NicoRuedaA/open-city) en una explanada con líneas, sin abrir el juego. Está hecho con Rust y Bevy.
 
-Trae 200 vehículos de la colección «Coches 3D»: turismos, furgonetas, camiones, ambulancias, patrullas, patinetes y monociclos eléctricos. **Los modelos son de [@NecesitaTu](https://x.com/NecesitaTu)**, y se publican con su permiso ([créditos](#créditos)). Para añadir los tuyos: [COCHES.md](https://github.com/NicoRuedaA/open-city/blob/main/docs/COCHES.md).
+Trae 200 vehículos de la colección «Coches 3D»: turismos, furgonetas, camiones, ambulancias, patrullas, patinetes y monociclos. **Los modelos son de [@NecesitaTu](https://x.com/NecesitaTu)**, y se publican con su permiso ([créditos](#créditos)). Para añadir los tuyos: [COCHES.md](https://github.com/NicoRuedaA/open-city/blob/main/docs/COCHES.md).
 
 ![Un SEAT 600 en el eslalon, con la lista de coches a la izquierda y los ajustes a la derecha](fotos/editor.jpg)
 
