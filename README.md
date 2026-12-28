@@ -2,7 +2,7 @@
 
 Programa para ver, conducir y ajustar los coches de [Open City](https://github.com/NicoRuedaA/open-city) en una explanada con líneas, sin abrir el juego. Está hecho con Rust y Bevy.
 
-Trae 200 vehículos de la colección «Coches 3D»: turismos, furgonetas, camiones, ambulancias, patrullas, motos y patinetes. **Los modelos son de @NecesitaTu**, y se publican con su permiso ([créditos](#créditos)). Para añadir los tuyos: [COCHES.md](https://github.com/NicoRuedaA/open-city/blob/main/docs/COCHES.md).
+Trae 200 vehículos de la colección «Coches 3D»: turismos, furgonetas, camiones, ambulancias, patrullas, motos y patinetes. **Los modelos son de [@NecesitaTu](https://x.com/NecesitaTu)**, y se publican con su permiso ([créditos](#créditos)). Para añadir los tuyos: [COCHES.md](https://github.com/NicoRuedaA/open-city/blob/main/docs/COCHES.md).
 
 ## Abrirlo
 
@@ -105,12 +105,12 @@ car-editor se hace dentro de Open City, en [`coches/`](https://github.com/NicoRu
 
 ## Créditos
 
-Los 200 vehículos de `listos/` son modelos de **@NecesitaTu**, de su colección «Coches 3D». Aquí van adaptados a Open City: aligerados, con tres niveles de detalle y con su ficha de conducción. La `procedencia` de cada ficha dice qué modelo es y de qué año.
+Los 200 vehículos de `listos/` son modelos de **[@NecesitaTu](https://x.com/NecesitaTu)** (X/Twitter), de su colección «Coches 3D». Aquí van adaptados a Open City: aligerados, con tres niveles de detalle y con su ficha de conducción. La `procedencia` de cada ficha dice qué modelo es y de qué año.
 
 ## Licencias
 
 - **Código:** MIT o Apache 2.0, a elegir.
 - **Cielo** (`assets/materials/polyhaven/`): [Table Mountain 1 (Pure Sky)](https://polyhaven.com/a/table_mountain_1_puresky), de Greg Zaal y Jarod Guest, en Poly Haven. CC0.
-- **Coches y sus fotos:** de @NecesitaTu, publicados aquí con su permiso. **No llevan licencia libre** ni entran en la del código: para usarlos en otro sitio hay que pedírselo.
+- **Coches y sus fotos:** de [@NecesitaTu](https://x.com/NecesitaTu), publicados aquí con su permiso. **No llevan licencia libre** ni entran en la del código: para usarlos en otro sitio hay que pedírselo.
 - **Marcas:** los nombres, logotipos y distintivos son de sus dueños, que no tienen relación con este proyecto.
 - **Los coches que añadas tú** no entran en git: el `.gitignore` los deja fuera.
