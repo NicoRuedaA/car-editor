@@ -1,0 +1,14 @@
+target/
+.cache/
+.DS_Store
+__pycache__/
+
+# Los coches de cada uno. Los grupos sí se comparten.
+listos/*
+!listos/grupos.toml
+!listos/LEEME.txt
+# Los modelos de Blender, sus fotos y lo que se sustituye al rehacerlos
+modelos/
+miniaturas/
+copias/
+tools/ktx/

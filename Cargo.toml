@@ -1,0 +1,39 @@
+[package]
+name = "car-editor"
+description = "Banco de pruebas para ver, ajustar y conducir los coches de Open City."
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/NicoRuedaA/car-editor"
+publish = false
+
+[lib]
+name = "car_editor"
+path = "src/lib.rs"
+
+[[bin]]
+name = "car-editor"
+path = "src/main.rs"
+
+[dependencies]
+# La ficha, la conducción y los efectos son los del juego. Para traer los últimos: `cargo update -p car_files`.
+car_files = { git = "https://github.com/NicoRuedaA/open-city", branch = "main" }
+car_driving = { git = "https://github.com/NicoRuedaA/open-city", branch = "main" }
+car_effects = { git = "https://github.com/NicoRuedaA/open-city", branch = "main" }
+# Las mismas versiones que el juego.
+bevy = { version = "=0.20.1", features = ["bluenoise_texture"] }
+avian3d = "=0.8.0"
+bevy_egui = "=0.43.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "1"
+toml_edit = "0.25"
+libc = "0.2"
+
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 3
+debug = false
