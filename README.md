@@ -2,7 +2,16 @@
 
 Programa para ver, conducir y ajustar los coches de [Open City](https://github.com/NicoRuedaA/open-city) en una explanada con líneas, sin abrir el juego. Está hecho con Rust y Bevy.
 
-Trae 200 vehículos de la colección «Coches 3D»: turismos, furgonetas, camiones, ambulancias, patrullas, motos y patinetes. **Los modelos son de [@NecesitaTu](https://x.com/NecesitaTu)**, y se publican con su permiso ([créditos](#créditos)). Para añadir los tuyos: [COCHES.md](https://github.com/NicoRuedaA/open-city/blob/main/docs/COCHES.md).
+Trae 200 vehículos de la colección «Coches 3D»: turismos, furgonetas, camiones, ambulancias, patrullas, patinetes y monociclos eléctricos. **Los modelos son de [@NecesitaTu](https://x.com/NecesitaTu)**, y se publican con su permiso ([créditos](#créditos)). Para añadir los tuyos: [COCHES.md](https://github.com/NicoRuedaA/open-city/blob/main/docs/COCHES.md).
+
+![Un SEAT 600 en el eslalon, con la lista de coches a la izquierda y los ajustes a la derecha](fotos/editor.jpg)
+
+| | |
+| :---: | :---: |
+| ![Un Ferrari 250 GT en el aire, al salir de la rampa](fotos/salto.jpg)<br>Rampas | ![Un SEAT 131 derrapando, con humo en las ruedas](fotos/derrape.jpg)<br>Derrape, con humo y marcas |
+| ![Un Renault 5 con llamas en el escape](fotos/nitro.jpg)<br>Nitro | ![Un SEAT León con flechas dibujadas sobre las ruedas](fotos/fuerzas.jpg)<br>Peso y fuerzas en cada rueda |
+| ![Un camión de bomberos con escalera](fotos/bomberos.jpg)<br>Camiones | ![Un Hispano-Suiza H6 descapotable](fotos/hispano.jpg)<br>Clásicos |
+| ![Una ambulancia del SAMU 061](fotos/ambulancia.jpg)<br>Servicios | ![Un patinete eléctrico](fotos/patinete.jpg)<br>Patinetes |
 
 ## Abrirlo
 
@@ -91,6 +100,7 @@ Hacen falta Blender y [KTX-Software](https://github.com/KhronosGroup/KTX-Softwar
 | `copias/` | Lo que se sustituye al rehacer un modelo | No |
 | `tools/` | Los conversores de Blender | Sí, menos `ktx/` |
 | `assets/` | El cielo | Sí |
+| `fotos/` | Las de esta guía | Sí |
 | `src/`, `tests/` | El programa y sus pruebas | Sí |
 
 ## De dónde sale
