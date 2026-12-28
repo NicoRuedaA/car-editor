@@ -2,7 +2,7 @@
 
 Programa para ver, conducir y ajustar los coches de [Open City](https://github.com/NicoRuedaA/open-city) en una explanada con líneas, sin abrir el juego. Está hecho con Rust y Bevy.
 
-**No trae ningún coche.** Los del juego son marcas reales y no se pueden repartir: sin coches propios, la explanada sale vacía. Cómo hacer uno: [COCHES.md](https://github.com/NicoRuedaA/open-city/blob/main/docs/COCHES.md).
+Trae 200 vehículos de la colección «Coches 3D»: turismos, furgonetas, camiones, ambulancias, patrullas, motos y patinetes. **Los modelos son de @NecesitaTu**, y se publican con su permiso ([créditos](#créditos)). Para añadir los tuyos: [COCHES.md](https://github.com/NicoRuedaA/open-city/blob/main/docs/COCHES.md).
 
 ## Abrirlo
 
@@ -14,7 +14,7 @@ cd car-editor
 ./abrir.sh
 ```
 
-La primera vez tarda varios minutos en prepararse. Después abre en segundos, con el último coche que estuviste probando.
+La descarga ocupa unos 2 GB, casi todo coches. La primera vez tarda varios minutos en prepararse. Después abre en segundos, con el último coche que estuviste probando.
 
 Los coches van en `listos/`, una carpeta por coche. Para usar los de una copia de Open City, sin moverlos:
 
@@ -81,15 +81,13 @@ Lo que había antes queda en `copias/<coche>/<fecha>/`. Para volver atrás, copi
 
 Hacen falta Blender y [KTX-Software](https://github.com/KhronosGroup/KTX-Software), con su `bin/`, `lib/` y demás en `tools/ktx/`.
 
-En `aspire`, `bmw`, `skyline`, `pizza` y las seis `patrulla`, no cambies el nombre de las piezas ni de los materiales: el conversor las reconoce por él.
-
 ## Carpetas
 
 | Carpeta | Qué hay | ¿En git? |
 | :--- | :--- | :--- |
-| `listos/` | Los coches | Solo `grupos.toml` y `LEEME.txt` |
+| `listos/` | Los coches | Los 200 de la colección, `grupos.toml` y `LEEME.txt`. Los que añadas tú, no |
 | `modelos/` | Los `.blend`: `1_original` (como venían) y `2_aligerado` (los que se editan) | No |
-| `miniaturas/` | Las fotos de la lista | No |
+| `miniaturas/` | Las fotos de la lista | Las de esos 200 |
 | `copias/` | Lo que se sustituye al rehacer un modelo | No |
 | `tools/` | Los conversores de Blender | Sí, menos `ktx/` |
 | `assets/` | El cielo | Sí |
@@ -101,12 +99,18 @@ car-editor se hace dentro de Open City, en [`coches/`](https://github.com/NicoRu
 
 ## Para programar
 
-- `cargo test --release` pasa las pruebas. Con `listos/` vacía, las que leen coches no tienen nada que mirar.
+- `cargo test --release` pasa las pruebas. Las de `tests/garage.rs` leen la ficha de todos los coches de `listos/`.
 - `CE_GUION="coche seat_ibiza; tecla KeyW 3; foto /tmp/a.png"` lo maneja sin manos y sin abrir ventana. Las órdenes están en `src/script.rs`. No suena por los altavoces, salvo con `CE_SONIDO=1`.
 - `CE_GUION=miniaturas` rehace las fotos de la lista.
+
+## Créditos
+
+Los 200 vehículos de `listos/` son modelos de **@NecesitaTu**, de su colección «Coches 3D». Aquí van adaptados a Open City: aligerados, con tres niveles de detalle y con su ficha de conducción. La `procedencia` de cada ficha dice qué modelo es y de qué año.
 
 ## Licencias
 
 - **Código:** MIT o Apache 2.0, a elegir.
 - **Cielo** (`assets/materials/polyhaven/`): [Table Mountain 1 (Pure Sky)](https://polyhaven.com/a/table_mountain_1_puresky), de Greg Zaal y Jarod Guest, en Poly Haven. CC0.
-- **Coches:** los que llevan `licencia = "privado"` son marcas reales. **No se publican ni se suben a ningún repositorio.** El `.gitignore` ya los deja fuera.
+- **Coches y sus fotos:** de @NecesitaTu, publicados aquí con su permiso. **No llevan licencia libre** ni entran en la del código: para usarlos en otro sitio hay que pedírselo.
+- **Marcas:** los nombres, logotipos y distintivos son de sus dueños, que no tienen relación con este proyecto.
+- **Los coches que añadas tú** no entran en git: el `.gitignore` los deja fuera.
