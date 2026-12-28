@@ -31,6 +31,12 @@ Los coches van en `listos/`, una carpeta por coche. Para usar los de una copia d
 CAR_EDITOR_DIR=/ruta/a/open-city/coches ./abrir.sh
 ```
 
+## Añadir vehículos de la comunidad
+
+La colección [Vehículos de Albacete](https://github.com/rubmoyanop/vehiculos-albacete) reúne once modelos originales con licencia CC0 1.0, entre ellos el autobús urbano de la línea B, el compacto Cuarzo 04 y la furgoneta La Quince D.
+
+Descarga el ZIP del vehículo que quieras, descomprime la carpeta en `listos/` y vuelve a abrir el editor. Por ejemplo, la ficha del autobús debe quedar en `listos/ab_bus/ficha.toml`.
+
 ## Qué se ve
 
 - **Izquierda:** los coches, con foto, buscador y filtro por clase. Los que tienen cambios sin guardar llevan un punto amarillo.
