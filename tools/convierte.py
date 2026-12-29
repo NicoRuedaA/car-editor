@@ -647,7 +647,8 @@ def convert(name, cfg, src, out):
     xs = [p.x for p in body]
     # A lo ancho, por las ruedas: un retrovisor a un solo lado descentra la caja.
     mid_y = float(np.mean([(facing @ center(o)).y for o in own_wheels])) if own else 0.0
-    floor = min((ref_wheel.matrix_world @ v.co).z for v in ref_wheel.data.vertices)
+    # Los rodillos de una oruga no llegan al suelo: `floor` dice dónde está.
+    floor = cfg["floor"] if "floor" in cfg else min((ref_wheel.matrix_world @ v.co).z for v in ref_wheel.data.vertices)
     turn = Matrix(((0, -1, 0, 0), (0, 0, 1, 0), (-1, 0, 0, 0), (0, 0, 0, 1)))
     to_game = Matrix.Translation((0, GROUND_Y, 0)) @ Matrix.Scale(k, 4) @ turn @ Matrix.Translation((-(min(xs) + max(xs)) / 2, -mid_y, -floor)) @ facing
 

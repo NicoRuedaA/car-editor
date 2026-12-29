@@ -9,6 +9,18 @@
   "rotulado": false,
   "ruedas": 4
  },
+ "aeropuerto_bomberos": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 6,
+  "suelo": true
+ },
+ "aeropuerto_cargadora": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
  "aeropuerto_catering": {
   "escala": 1.0,
   "rotulado": false,
@@ -28,6 +40,12 @@
   "escala": 1.0,
   "rotulado": false,
   "ruedas": 4
+ },
+ "aeropuerto_equipajes": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
  },
  "aeropuerto_remolcador": {
   "escala": 1.0,
@@ -49,6 +67,156 @@
   "rotulado": false,
   "ruedas": 4
  },
+ "agricola_cosechadora": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "agricola_fendt_abonadora": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "agricola_fendt_alpacas": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "agricola_fendt_arado": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "agricola_fendt_autostack": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "agricola_fendt_binadora": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "agricola_fendt_empacadora": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "agricola_fendt_encintadora": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "agricola_fendt_henificador": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "agricola_fendt_monograno": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "agricola_fendt_orugas": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 12,
+  "suelo": true
+ },
+ "agricola_fendt_rastrillo": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "agricola_fendt_remolque": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "agricola_fendt_rotoempacadora": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "agricola_fendt_sembradora": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "agricola_fendt_tolva": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "agricola_fendt_vinedo": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "agricola_mezcladora": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "agricola_motocultor": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 2,
+  "suelo": true
+ },
+ "agricola_patatas": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "agricola_picadora": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "agricola_pulverizador": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "agricola_remolacha": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 2,
+  "suelo": true
+ },
+ "agricola_remolacha_maus": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "agricola_segadora": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
  "agricola_telescopica": {
   "escala": 1.0,
   "rotulado": false,
@@ -58,6 +226,18 @@
   "escala": 1.0,
   "rotulado": false,
   "ruedas": 4
+ },
+ "agricola_vendimiadora": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "agricola_vervaet": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 3,
+  "suelo": true
  },
  "ambulancia_boxer": {
   "escala": 1.0,
@@ -139,10 +319,40 @@
   "rotulado": false,
   "ruedas": 4
  },
+ "autobus_aeropuerto": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "autobus_articulado": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "autobus_biarticulado": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
  "autobus_castrosua": {
   "escala": 0.9897520661157025,
   "rotulado": false,
   "ruedas": 4
+ },
+ "autobus_castrosua_magnus": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "autobus_con_remolque": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
  },
  "autobus_escolar": {
   "escala": 1.0,
@@ -178,6 +388,18 @@
   "escala": 1.0,
   "rotulado": false,
   "ruedas": 4
+ },
+ "autocar_irizar": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 6,
+  "suelo": true
+ },
+ "autocar_unvi_dos_pisos": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 6,
+  "suelo": true
  },
  "autoescuela_ibiza": {
   "escala": 1.0,
@@ -374,6 +596,12 @@
   "rotulado": false,
   "ruedas": 4
  },
+ "camion_gondola_excavadora": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 6,
+  "suelo": true
+ },
  "camion_grua_ume": {
   "escala": 1.0,
   "rotulado": false,
@@ -423,6 +651,30 @@
   "escala": 1.0,
   "rotulado": false,
   "ruedas": 4
+ },
+ "camion_mercadona_trailer_electrico": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "camion_mercadona_trailer_iveco": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "camion_mercadona_trailer_scania": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "camion_mercadona_trailer_volvo": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
  },
  "camion_mercedes_actros": {
   "escala": 1.0,
@@ -664,6 +916,12 @@
   "rotulado": false,
   "ruedas": 4
  },
+ "dacia_duster_remolque": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
  "dacia_sandero": {
   "escala": 1.0,
   "rotulado": false,
@@ -779,6 +1037,12 @@
   "rotulado": false,
   "ruedas": 4
  },
+ "ford_focus_remolque": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
  "ford_mustang": {
   "escala": 1.0,
   "rotulado": false,
@@ -788,6 +1052,12 @@
   "escala": 1.0,
   "rotulado": false,
   "ruedas": 4
+ },
+ "ford_ranger_portacoches": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
  },
  "ford_ranger_raptor": {
   "escala": 0.9875565890705786,
@@ -859,10 +1129,40 @@
   "rotulado": false,
   "ruedas": 4
  },
+ "grua_barreiros": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "grua_dmax": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "grua_dos_pisos": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 6,
+  "suelo": true
+ },
+ "grua_hilux": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
  "grua_iveco": {
   "escala": 1.0,
   "rotulado": false,
   "ruedas": 4
+ },
+ "grua_iveco_arrastre": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
  },
  "grua_movano": {
   "escala": 1.0,
@@ -873,6 +1173,18 @@
   "escala": 1.0,
   "rotulado": false,
   "ruedas": 4
+ },
+ "grua_pesada_volvo": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 8,
+  "suelo": true
+ },
+ "grua_renault_remolque": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
  },
  "guardia_civil_ateca": {
   "escala": 1.0,
@@ -903,6 +1215,12 @@
   "escala": 1.0,
   "rotulado": true,
   "ruedas": 4
+ },
+ "helados_ape": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 3,
+  "suelo": true
  },
  "hispano_capella": {
   "escala": 1.0,
@@ -1044,6 +1362,24 @@
   "rotulado": false,
   "ruedas": 4
  },
+ "limpieza_ape": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 3,
+  "suelo": true
+ },
+ "limpieza_carro": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 2,
+  "suelo": true
+ },
+ "limpieza_carro_electrico": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
  "limpieza_daily": {
   "escala": 1.0,
   "rotulado": false,
@@ -1154,6 +1490,18 @@
   "rotulado": false,
   "ruedas": 4
  },
+ "militar_aavp7": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 12,
+  "suelo": true
+ },
+ "militar_alacran": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 12,
+  "suelo": true
+ },
  "militar_anibal": {
   "escala": 1.0,
   "rotulado": false,
@@ -1169,20 +1517,44 @@
   "rotulado": false,
   "ruedas": 8
  },
+ "militar_dragon": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 8,
+  "suelo": true
+ },
  "militar_falcata": {
   "escala": 1.0,
   "rotulado": false,
   "ruedas": 4
+ },
+ "militar_leopardo": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 14,
+  "suelo": true
  },
  "militar_lince": {
   "escala": 1.0,
   "rotulado": false,
   "ruedas": 4
  },
+ "militar_m109": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 14,
+  "suelo": true
+ },
  "militar_neton": {
   "escala": 1.0,
   "rotulado": false,
   "ruedas": 4
+ },
+ "militar_pizarro": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 14,
+  "suelo": true
  },
  "militar_rg31": {
   "escala": 1.0,
@@ -1199,6 +1571,12 @@
   "rotulado": false,
   "ruedas": 6
  },
+ "militar_vlpd": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 12,
+  "suelo": true
+ },
  "mina_ambulancia": {
   "escala": 1.0,
   "rotulado": false,
@@ -1209,20 +1587,140 @@
   "rotulado": false,
   "ruedas": 4
  },
+ "mina_camion_articulado": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 2,
+  "suelo": true
+ },
+ "mina_cargadora_electrica": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 2,
+  "suelo": true
+ },
+ "mina_cinta": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 12,
+  "suelo": true
+ },
+ "mina_criba": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 12,
+  "suelo": true
+ },
+ "mina_dragalina": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 2,
+  "suelo": true
+ },
+ "mina_dumper_gigante": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 6,
+  "suelo": true
+ },
+ "mina_empernador": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 2,
+  "suelo": true
+ },
+ "mina_grua_ferroviaria": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 3,
+  "suelo": true
+ },
  "mina_hormigonera": {
   "escala": 1.0,
   "rotulado": false,
   "ruedas": 4
+ },
+ "mina_jumbo": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 2,
+  "suelo": true
+ },
+ "mina_lanzadera": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "mina_machacadora": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 12,
+  "suelo": true
+ },
+ "mina_minador_continuo": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 12,
+  "suelo": true
+ },
+ "mina_minadora_superficie": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 24,
+  "suelo": true
  },
  "mina_motoniveladora": {
   "escala": 1.0,
   "rotulado": false,
   "ruedas": 4
  },
+ "mina_pala_cables": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 12,
+  "suelo": true
+ },
+ "mina_pala_cat": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 12,
+  "suelo": true
+ },
+ "mina_pala_ruedas": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 2,
+  "suelo": true
+ },
+ "mina_perforadora": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 12,
+  "suelo": true
+ },
  "mina_personal": {
   "escala": 1.0,
   "rotulado": false,
   "ruedas": 4
+ },
+ "mina_robot_hormigon": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 2,
+  "suelo": true
+ },
+ "mina_rozadora": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 12,
+  "suelo": true
+ },
+ "mina_saneadora": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 2,
+  "suelo": true
  },
  "mitsubishi_l200": {
   "escala": 1.0,
@@ -1779,6 +2277,12 @@
   "rotulado": false,
   "ruedas": 4
  },
+ "mudanzas_canter": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
  "mudanzas_city_floh": {
   "escala": 1.0,
   "rotulado": false,
@@ -1788,6 +2292,42 @@
   "escala": 1.0,
   "rotulado": false,
   "ruedas": 4
+ },
+ "mudanzas_daily": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "mudanzas_escalera_bocker": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "mudanzas_escalera_klaas": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "mudanzas_escalera_paus": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "mudanzas_grua_klaas": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "mudanzas_grua_paus": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
  },
  "nissan_navara": {
   "escala": 1.0,
@@ -1824,6 +2364,12 @@
   "rotulado": false,
   "ruedas": 4
  },
+ "obra_alimentador": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 12,
+  "suelo": true
+ },
  "obra_autohormigonera": {
   "escala": 1.0,
   "rotulado": false,
@@ -1849,10 +2395,22 @@
   "rotulado": false,
   "ruedas": 6
  },
+ "obra_bulldozer": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 12,
+  "suelo": true
+ },
  "obra_carretilla": {
   "escala": 1.0,
   "rotulado": false,
   "ruedas": 4
+ },
+ "obra_compactador_neumaticos": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 8,
+  "suelo": true
  },
  "obra_cuba_agua": {
   "escala": 1.0,
@@ -1869,15 +2427,57 @@
   "rotulado": false,
   "ruedas": 4
  },
+ "obra_dumper_articulado": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 2,
+  "suelo": true
+ },
+ "obra_encofradora": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 12,
+  "suelo": true
+ },
  "obra_excavadora": {
   "escala": 1.0,
   "rotulado": false,
   "ruedas": 4
  },
+ "obra_excavadora_orugas": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 12,
+  "suelo": true
+ },
+ "obra_extendedora": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 12,
+  "suelo": true
+ },
+ "obra_fratasadora": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 2,
+  "suelo": true
+ },
+ "obra_fresadora": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 16,
+  "suelo": true
+ },
  "obra_grua_liebherr": {
   "escala": 1.0,
   "rotulado": false,
   "ruedas": 6
+ },
+ "obra_grua_torre_movil": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 8,
+  "suelo": true
  },
  "obra_hincapostes": {
   "escala": 1.0,
@@ -1888,6 +2488,36 @@
   "escala": 1.0,
   "rotulado": false,
   "ruedas": 4
+ },
+ "obra_miniexcavadora": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 12,
+  "suelo": true
+ },
+ "obra_minigrua": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 12,
+  "suelo": true
+ },
+ "obra_motoniveladora": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "obra_pala_cargadora": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 2,
+  "suelo": true
+ },
+ "obra_pilotadora": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 12,
+  "suelo": true
  },
  "obra_pintarrayas": {
   "escala": 1.0,
@@ -1903,6 +2533,36 @@
   "escala": 1.0,
   "rotulado": false,
   "ruedas": 4
+ },
+ "obra_recicladora": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "obra_retroexcavadora": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
+ "obra_rodillo": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 3,
+  "suelo": true
+ },
+ "obra_rodillo_tandem": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 2,
+  "suelo": true
+ },
+ "obra_tijera": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
  },
  "opel_astra": {
   "escala": 1.0,
@@ -2199,6 +2859,12 @@
   "rotulado": false,
   "ruedas": 4
  },
+ "renault_megane_remolque": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
  "renault_trafic": {
   "escala": 1.0,
   "rotulado": false,
@@ -2294,6 +2960,12 @@
   "rotulado": false,
   "ruedas": 4
  },
+ "seat_ateca_caravana": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
  "seat_cordoba": {
   "escala": 1.0,
   "rotulado": false,
@@ -2324,6 +2996,12 @@
   "rotulado": false,
   "ruedas": 4
  },
+ "seat_leon_remolque": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
  "seat_toledo": {
   "escala": 1.0,
   "rotulado": false,
@@ -2348,6 +3026,12 @@
   "escala": 1.0,
   "rotulado": false,
   "ruedas": 4
+ },
+ "skoda_octavia_piraguas": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
  },
  "ssangyong_actyon": {
   "escala": 1.0,
@@ -2419,6 +3103,12 @@
   "rotulado": false,
   "ruedas": 4
  },
+ "toyota_hilux_remolque": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
  "toyota_land_cruiser_250": {
   "escala": 1.0,
   "rotulado": false,
@@ -2469,6 +3159,12 @@
   "rotulado": false,
   "ruedas": 4
  },
+ "volkswagen_golf_moto": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
+ },
  "volkswagen_golf_vii": {
   "escala": 1.0,
   "rotulado": false,
@@ -2478,6 +3174,12 @@
   "escala": 1.0,
   "rotulado": false,
   "ruedas": 4
+ },
+ "volkswagen_passat_remolque": {
+  "escala": 1.0,
+  "rotulado": false,
+  "ruedas": 4,
+  "suelo": true
  },
  "volkswagen_polo": {
   "escala": 1.0,

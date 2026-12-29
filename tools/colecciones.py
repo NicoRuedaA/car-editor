@@ -12,7 +12,7 @@ Cada modelo trae puertas, motor y maletero de verdad (medio millón de triángul
 - los rótulos de las patrullas van a una sola lámina, y las luces del puente, a dos piezas `sirena`;
 - la ficha sale de COCHES y el puesto de conducción, de los puntos que trae cada modelo.
 
-Los camiones se quedan sin remolque: el juego no sabe articular. De cada ambulancia, que trae varios rótulos, se
+Los camiones de esas colecciones se quedan sin remolque. De cada ambulancia, que trae varios rótulos, se
 usa el que dice COCHES. En patinetes y monorruedas, los puntos dicen dónde van pies, manos y cadera.
 
 Los que no dan la talla (`city_tools validate coches`) no se convierten: se dice por qué. A los que se pasan por
@@ -23,6 +23,8 @@ licencia es `privado` y no van en git.
 Los de «Vehículos 3D de España» (https://github.com/Cdevida/vehiculos-3D-espa-a) están en ESPANA y en `espana.csv`, y su
 licencia es CC BY 4.0. Cada serie nombra los puntos del conductor a su manera: PUNTOS dice dónde buscarlos. Las motos,
 las bicicletas y los quads van como los patinetes, con su propio empuje y su peso (`conduccion.toml`).
+
+Los de `espana_grandes.csv` no caben en las medidas del juego o llevan remolque, orugas o articulación: `conjunto.py`.
 """
 import csv
 import json
@@ -42,6 +44,9 @@ ENCOGE = 0.015
 # Triángulos de cerca: por fuera, lo que se ve por las lunas, los bajos y una rueda.
 PRESUPUESTO = dict(fuera=46000, dentro=17000, bajos=2000, rueda=4500)
 PRESUPUESTO_PATINETE = dict(fuera=22000, dentro=500, bajos=1500, rueda=4500)
+# Los que están hechos con otro de la colección, que conserva su código en los nombres.
+PREFIJOS = {"GR10": ["CM02"], "GH09": ["PU14"], "GH10": ["PU15"]}
+PRESUPUESTO_PARTE = dict(fuera=26000, dentro=2500, bajos=1500, rueda=3000)
 PRESUPUESTO_MOTO = dict(fuera=40000, dentro=1000, bajos=1500, rueda=5000)
 # La rueda de la Órbita mide 2 m y es casi todo el vehículo: con 4.500 se le abren cortes.
 RUEDA_GRANDE = {"monorrueda_orbita": 20000}
@@ -365,18 +370,26 @@ with open(Path(__file__).with_name("espana.csv"), newline="") as f:
         cfg = dict(nombre=row["nombre"], clase=row["clase"], frecuencia=int(row["frecuencia"]), etiquetas=tuple(row["etiquetas"].split()))
         cfg["colores"] = None if row["colores"] == "-" else row["colores"].split()
         ESPANA[row["codigo"]] = (row["carpeta"], cfg | (dict(punta=int(row["punta_kmh"])) if row["punta_kmh"] else {}))
+# Los que se salen de lo corriente, para car-editor. El juego aún no los sabe llevar: `frecuencia` 0.
+GRANDES = {}
+with open(Path(__file__).with_name("espana_grandes.csv"), newline="") as f:
+    for row in csv.DictReader(f):
+        GRANDES[row["codigo"]] = row
+        cfg = dict(nombre=row["nombre"], clase=row["clase"], frecuencia=0, etiquetas=tuple(row["etiquetas"].split()), kg=row["kg"])
+        cfg["colores"] = None if row["colores"] == "-" else row["colores"].split()
+        ESPANA[row["codigo"]] = (row["carpeta"], cfg | (dict(punta=int(row["punta_kmh"])) if row["punta_kmh"] else {}))
 COCHES |= ESPANA
 # Su segundo nivel de detalle trae por error los rótulos de la Guardia Civil: se parte del primero.
 PRIMER_NIVEL = ("mossos_ranger",)
 
 # Los que no tienen `Esmalte`: el material que hace de chapa.
-SIN_ESMALTE = {"AP01": "Piel", "AP02": "Piel", "AP04": "Piel", "LV05": "Azul", "LV06": "Panel", "LV07": "Rojo"}
+SIN_ESMALTE = {"AP01": "Piel", "AP02": "Piel", "AP04": "Piel", "LV05": "Azul", "LV06": "Panel", "LV07": "Rojo", "LV11": "Panel", "LV12": "Panel"}
 # De camuflaje: el dibujo se repite por toda la chapa y la lona.
 CAMUFLADO, CAMUFLAJE = ("militar_vamtac",), ("Esmalte", "Lona")
 # Cómo llama cada serie a la cadera de quien conduce, a sus ojos, al volante, y a sus pies y manos (izquierdos).
 PUNTOS = dict(
-    cadera=("Pelvis_DI", "Pelvis_D01", "Pelvis_Conductor", "D01", "Conductor", "Piloto", "Cabina", "RutaI"),
-    ojos=("Ojos_D01", "CAM_Ojos_D01", "Ojos_Conductor", "Ojos_Cabina", "CAM_Ojos_Cabina", "Vista_Cabina", "Ojos_RutaI", "CAM_Conductor"),
+    cadera=("Pelvis_DI", "Pelvis_D01", "Pelvis_Conductor", "D01", "Pelvis_DC", "Conductor", "Piloto", "Cabina", "RutaI"),
+    ojos=("Ojos_D01", "CAM_Ojos_D01", "Ojos_Conductor", "Ojos_Cabina", "CAM_Ojos_Cabina", "Vista_Cabina", "Ojos_RutaI", "Vista_D01", "Ojos_DC", "CAM_Conductor"),
     volante=("Volante", "Volante_D01", "Volante_Cabina", "Volante_RutaI"),
     pie=("Pie_I", "Pie_D01_I", "Pie_D01I", "Pie_DII"),
     mano=("Puno_I", "Mano_D01_I", "Mano_D01_180"),
@@ -386,7 +399,7 @@ DERECHO = {"Pie_I": "Pie_D", "Pie_D01_I": "Pie_D01_D", "Puno_I": "Puno_D", "Mano
 # De la cadera a los ojos, sentado (m). Donde hay menos es que el punto es la cadera; donde hay más, el asiento.
 TORSO = 0.62
 # Quien va en la cesta va de pie: no se pone a nadie.
-SIN_CONDUCTOR = ("obra_plataforma",)
+SIN_CONDUCTOR = ("obra_plataforma", "obra_tijera")
 
 PINTURA = ("Esmalte", "Interior_chapa", "Reverso")
 VIDRIO = ("Cristal", "Vidrio_")
@@ -454,7 +467,7 @@ def conduccion(cfg):
 empuje = {push}
 freno = {6.0 if top <= 50 else 9.0}
 agarre = {grip}
-masa_kg = {weight}.0
+masa_kg = {cfg.get("kg") or weight}.0
 """
 
 
@@ -482,20 +495,26 @@ def datos(folder):
     return dict(espana=True, codigo=code, ficha=dict(modelo=model), ejes=[a for a in axles if "nombre" in a])
 
 
-def one(folder, name, out, work):
+def one(folder, name, out, work, part=0, store=None):
+    """Un coche; o, de los de `espana_grandes.csv`, una de sus partes. Lo que tienen en común se deja en `store`."""
     import bpy
     import numpy as np
     from mathutils import Matrix, Vector
     from mathutils.bvhtree import BVHTree
 
+    import conjunto
     import convierte as cv
 
+    big = GRANDES.get(folder.name.split("_")[0])
+    label = f"{name}/remolque{part}" if part else name
     src, scale = datos(folder), shrink(folder)
     cfg = next(c for n, c in COCHES.values() if n == name)
     glb = next(folder.glob("*_LOD0.glb" if name in PRIMER_NIVEL else "*_LOD1.glb"))
     rides = cfg["clase"] == "patinete"
     budget = (PRESUPUESTO_MOTO if src["espana"] else PRESUPUESTO_PATINETE) if rides else PRESUPUESTO
-    budget = budget | dict(rueda=RUEDA_GRANDE.get(name, budget["rueda"]))
+    budget = PRESUPUESTO_PARTE if part else budget | dict(rueda=RUEDA_GRANDE.get(name, budget["rueda"]))
+    if big:
+        glb = conjunto.prepara(glb, [big["codigo"], *PREFIJOS.get(big["codigo"], [])], work / f"{name}-{part}.glb")
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(glb))
     bpy.context.view_layer.update()
@@ -505,6 +524,8 @@ def one(folder, name, out, work):
     # Los camiones llevan el número del modelo delante de cada nombre: `CM16_Volante`.
     # Los taxis dicen `Rueda_DelanteraI`, y no `Rueda_DI`.
     plain_name = lambda n: re.sub(r"^Rueda_([DT])(?:elant|ras)era([ID])$", r"Rueda_\1\2", re.sub(r"^[A-Z]{2}\d\d_" if src["espana"] else r"^(CM|PU)\d\d_", "", n))
+    if big:
+        plain_name = lambda n: n
     for ob in list(bpy.data.objects):
         ob.name = plain_name(ob.name)
     for n in doc["nodes"]:
@@ -523,7 +544,8 @@ def one(folder, name, out, work):
         next(m for m in doc["materials"] if m["name"] == skin)["name"] = "Esmalte"
     axles = "Rueda_Eje_1_I" in bpy.data.objects
     hitch = bpy.data.objects.get("Articulacion")
-    if hitch:
+    split = conjunto.Reparto(bpy, conjunto.partes(big)) if big else None
+    if hitch and not big:
         # Con el remolque se van sus mangueras.
         loose = [hitch, *(o for o in bpy.data.objects if o.name.startswith(("Conexiones", "Conector_")))]
         gone = {o.name for h in loose for o in [h, *h.children_recursive]}
@@ -569,7 +591,14 @@ def one(folder, name, out, work):
     lettered = list(RECUBRE) if wrapped else list(CAMUFLAJE) if camo else [m for m in looks if rotulo(m)]
     drawn = set()
 
+    # Lo que se arrastra lleva sus colores, no los que se elijan para el coche.
+    plain_part = part and not split.parts[part - 1]["pintado"] and not lettered
+
     def kind_of(material, front):
+        if material == "_chapa":
+            return "pintura"
+        if plain_part and material.startswith((*PINTURA, "Techo")):
+            return "resto"
         if lettered and (material in lettered or material == "Techo"):
             return "pintura"
         if material == "Luz_taxi":
@@ -587,6 +616,8 @@ def one(folder, name, out, work):
         return "resto"
 
     def wheel_of(ob):
+        if big:
+            return split.wheel.get(ob.name)
         while ob:
             # En una camioneta, `Rueda_delantera` es un adorno; las suyas van por ejes.
             if re.fullmatch(r"Rueda_Eje_\d_[ID]", ob.name) if axles else (RUEDA_ESPANA.fullmatch(ob.name) if src["espana"] else ob.name in RUEDAS):
@@ -607,13 +638,17 @@ def one(folder, name, out, work):
         lit = np.char.startswith(names[mats].astype(str), APAGADO[0]) | np.char.startswith(names[mats].astype(str), APAGADO[1])
         if lit.any():
             pos, nor, uv, mats = (a[~lit] for a in (pos, nor, uv, mats))
+        if big and not (part == 0 and ob.name in split.kind):
+            mine = split.mine(ob.name, part, pos)
+            pos, nor, uv, mats = (a[mine] for a in (pos, nor, uv, mats))
         if not len(pos):
             continue
         # El dorsal del Ferrari 250 viene del revés por la derecha.
         u, side = uv - uv[:, :1], names[mats] == "Grafica_Dorsal"
         mirrored = side & (u[:, 1, 0] * u[:, 2, 1] < u[:, 1, 1] * u[:, 2, 0])
         uv[mirrored, :, 0] = 1 - uv[mirrored, :, 0]
-        soup.setdefault(wheel_of(ob) or "carroceria", []).append((pos, nor, uv, names[mats]))
+        aside = split.kind.get(ob.name) if big else None
+        soup.setdefault(aside[1] if aside else wheel_of(ob) or "carroceria", []).append((pos, nor, uv, names[mats]))
     soup = {k: tuple(np.concatenate(a) for a in zip(*v)) for k, v in soup.items()}
     if name == "camion_pegaso_cisterna":
         looks["Deposito"] = looks["Satin"]
@@ -697,6 +732,18 @@ def one(folder, name, out, work):
             out.append((*one, np.full(len(one[0]), m)))
         return tuple(np.concatenate(a) for a in zip(*out))
 
+    if big:
+        if not part:
+            store["orugas"] = conjunto.orugas(split, soup, looks, lighten, bpy.data.objects)
+            store["fuelles"] = conjunto.fuelles(split, soup, looks)
+        soup = {k: v for k, v in soup.items() if k == "carroceria" or k in split.wheel.values()}
+        wheels_n = len(soup) - 1
+        if not wheels_n:
+            # `convierte.py` pide ruedas: dos dados escondidos dentro del vehículo.
+            lo, hi = soup["carroceria"][0].reshape(-1, 3).min(axis=0), soup["carroceria"][0].reshape(-1, 3).max(axis=0)
+            for side, y in (("I", -0.1), ("D", 0.1)):
+                soup[f"Rueda_fantasma_{side}"] = conjunto.dado([(lo[0] + hi[0]) / 2, y, lo[2] + 0.3 * (hi[2] - lo[2])], soup["carroceria"][3][0])
+        budget = budget | dict(rueda=int(min(budget["rueda"], max(900, 60000 / max(wheels_n, 1)))))
     body = soup["carroceria"]
     glass = np.isin(body[3], sorted(clear))
     # Un dibujo pegado no tapa el panel de detrás: alrededor de las letras es transparente.
@@ -720,11 +767,13 @@ def one(folder, name, out, work):
     spot = {k: (w[0].reshape(-1, 3).min(axis=0) + w[0].reshape(-1, 3).max(axis=0)) / 2 for k, w in soup.items() if k != "carroceria"}
     double = {f"Rueda_{e['nombre']}_{s}" for e in src.get("ejes", []) if e.get("gemelas") for s in "ID"}
     high = {k: float(np.ptp(soup[k][0][..., 2])) for k in spot}
-    if src["espana"] and not rides:
+    if src["espana"] and not rides and not big:
         # Una carretilla: las de delante, mayores que las de atrás.
         first = high[min(spot, key=lambda k: spot[k][0])]
         double |= {k for k in spot if abs(high[k] / first - 1) > 0.05}
-    if rides and len({round(p[0], 2) for p in spot.values()}) > 1:
+    if big:
+        double = split.second & set(spot)
+    elif rides and len({round(p[0], 2) for p in spot.values()}) > 1:
         double = {k for k, p in spot.items() if p[0] > 0}
     right = lambda names: min(names, key=lambda k: (spot[k][1] < -0.05, round(spot[k][0], 2), -spot[k][1]))
     chosen = {right(set(spot) - double)} | ({right(double & set(spot))} if double & set(spot) else set())
@@ -734,7 +783,12 @@ def one(folder, name, out, work):
     for k, w in soup.items():
         if k != "carroceria":
             wheels[k] = lighten(turned(w, seen(w[0], tree(w[0]), above + below, np.ones(len(w[0]), bool), True)), budget["rueda"]) if k in chosen else w
-    print(f"## {name}: de {len(body[0])} triángulos se ven {(outside != 0).sum()} por fuera, {(inside != 0).sum()} por las lunas y {(under != 0).sum()} por debajo; quedan {[len(p[0]) for p in parts]} y {[len(wheels[k][0]) for k in chosen]} de rueda")
+    if not np.isin([kind_of(m, True) for m in np.unique(shell[3])], "pintura").any():
+        # Sin chapa que pintar: una mota, que `convierte.py` la pide.
+        looks["_chapa"] = dict(rgba=np.array([*enamel, 1.0]), metal=0.3, rough=0.3, img=None)
+        mote = shell[0][0, 0] + np.array([[[0, 0, 0], [1e-3, 0, 0], [0, 1e-3, 0]]])
+        shell = tuple(np.concatenate([a, b.astype(a.dtype) if a.dtype.kind == "f" else b]) for a, b in zip(shell, (mote, np.tile([0.0, 0.0, 1.0], (1, 3, 1)), np.zeros((1, 3, 2)), np.array(["_chapa"]))))
+    print(f"## {label}: de {len(body[0])} triángulos se ven {(outside != 0).sum()} por fuera, {(inside != 0).sum()} por las lunas y {(under != 0).sum()} por debajo; quedan {[len(p[0]) for p in parts]} y {[len(wheels[k][0]) for k in chosen]} de rueda")
 
     area = {}
     for pos, _, _, mat in [shell, *(wheels[k] for k in chosen)]:
@@ -823,34 +877,49 @@ def one(folder, name, out, work):
         build("sirena", tuple(a[lamps] for a in shell))
     build("carroceria", tuple(a[~lamps] for a in shell))
     for k, w in wheels.items():
-        build(k.lower().replace("rueda", "rueda2", 1) if k in double else "rueda_" + k.lower(), w)
+        build("rueda2_" + k.lower() if big and k in double else k.lower().replace("rueda", "rueda2", 1) if k in double else "rueda_" + k.lower(), w)
     work.mkdir(parents=True, exist_ok=True)
-    blend = work / f"{name}.blend"
+    blend = work / f"{label.replace('/', '-')}.blend"
     bpy.ops.wm.save_as_mainfile(filepath=str(blend), copy=True)
 
     # Un sidecar o una rueda de más a un lado mueven el centro.
     aside = float(np.mean([p[1] for p in spot.values()]))
     aside = aside if abs(aside) > 0.02 else 0.0
     game = lambda p: [round(float(p[1] - aside) * scale, 3), round(float(p[2]) * scale + cv.GROUND_Y, 3), round(float(p[0] - middle) * scale, 3)]
-    dest = out / name
+    dest = out / label
+    setup = dict(own=True, scale=scale, wheels=len(wheels), paint="tal cual" if lettered else None, atlas=1024) | (dict(floor=0.0) if big else {})
+    if big:
+        full = shell[0].reshape(-1, 3)
+        store.setdefault("partes", []).append(dict(medio=float(middle), lado=aside, caja=(full.min(axis=0), full.max(axis=0)), ruedas=[split.box[w] for w in split.wheels(part)]))
+        store["corte"] = split.parts
+    if part:
+        cv.convert(label, setup, blend, out)
+        (dest / "ficha.toml").unlink()
+        return
 
     def finish(seat):
         dest.mkdir(parents=True, exist_ok=True)
         (dest / "ficha.toml").write_text(ficha(cfg, src, seat))
         if rides and src["espana"]:
             (dest / "conduccion.toml").write_text(conduccion(cfg))
-        cv.convert(name, dict(own=True, scale=scale, wheels=len(wheels), paint="tal cual" if lettered else None, atlas=1024), blend, out)
+        cv.convert(name, setup, blend, out)
 
     spot_of = lambda what: next((k for k in PUNTOS[what] if k in nodes), None)
     if src["espana"]:
         # La cadera de quien va sentado, medida desde los ojos: unas series dan la cadera y otras el asiento.
         key = next((k for k in (f"Pelvis_{src['codigo']}_D01",) if k in nodes), None) or spot_of("cadera")
-        sit = list(nodes[key])
-        if "Pelvis" not in key:
+        sit = list(nodes[key]) if key else [0, 0, 0]
+        if key and "Pelvis" not in key:
             eyes = nodes.get(spot_of("ojos"))
             sit[2] += min(max(eyes[2] - sit[2] - TORSO, 0), 0.1) if eyes else 0.08
-    if name in SIN_CONDUCTOR:
+    if name in SIN_CONDUCTOR or (big and not rides and sit[2] < 0.3):
         return finish({})
+    if rides and big:
+        # Se lleva a pie, empujando: la cadera, a su altura y detrás de los mangos.
+        grips = [nodes[k] for k in ("Mano_mango_I", "Mano_mango_D") if k in nodes]
+        behind = max(shell[0][..., 0].max(), 0) + 0.3
+        grips = grips or [[behind - 0.36, y, 1.0] for y in (-0.24, 0.24)]
+        return finish(dict(cadera=game([behind + 0.1, 0, 0.93]), pies=[game([behind + 0.1 + x, y, 0.0]) for x, y in ((-0.18, -0.1), (0.18, 0.1))], sentado=False, manos=[game(p) for p in grips]))
     if rides and src["espana"]:
         feet, hands = spot_of("pie"), spot_of("mano")
         # La de Correos y los históricos no dicen dónde van los pies.
@@ -959,6 +1028,8 @@ def limits(folder):
 
 def shrink(folder):
     """Escala: 1, o lo justo para que quepa uno que se pasa por muy poco."""
+    if folder.name.split("_")[0] in GRANDES:
+        return 1.0
     size = measures(folder)
     over = max((size[k] / top for k, (_, top) in limits(folder).items() if k in size), default=1)
     return 0.998 / over if 1 < over <= 1 + ENCOGE else 1.0
@@ -998,7 +1069,7 @@ def main():
         if key not in COCHES or (a.solo and COCHES[key][0] not in a.solo):
             continue
         name, size, scale = COCHES[key][0], measures(file.parent), shrink(file.parent)
-        wrong = [f"{size[k]:.2f} m de {k}" for k, (lo, hi) in limits(file.parent).items() if k in size and not lo <= size[k] * scale <= hi]
+        wrong = [f"{size[k]:.2f} m de {k}" for k, (lo, hi) in limits(file.parent).items() if key not in GRANDES and k in size and not lo <= size[k] * scale <= hi]
         if wrong:
             print(f"-- {name}: aparte, mide {' y '.join(wrong)}")
         elif (a.salida / name).exists() and not a.rehacer:
@@ -1027,6 +1098,14 @@ if __name__ == "__main__":
     if "--uno" in sys.argv:
         sys.path.insert(0, str(HERE))
         folder, name, out, work = sys.argv[sys.argv.index("--uno") + 1:]
-        one(Path(folder), name, Path(out), Path(work))
+        big = GRANDES.get(Path(folder).name.split("_")[0])
+        store = {}
+        for part in range(1 + (len(big["partes"].split()) if big else 0)):
+            one(Path(folder), name, Path(out), Path(work), part, store)
+        if big:
+            import conjunto
+            import convierte
+
+            conjunto.escribe(Path(out) / name, big, store["corte"], store["partes"], store, convierte)
     else:
         main()
