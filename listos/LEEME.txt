@@ -1,4 +1,5 @@
 Mete aquí tus coches: una carpeta por coche, con su ficha.toml dentro.
 Si alguno no sale en la lista, car-editor dice por qué al abrirse.
 Cómo hacer uno y qué es la ficha:  https://github.com/NicoRuedaA/open-city/blob/main/docs/COCHES.md
-Los 200 que ya vienen son de @NecesitaTu, publicados con su permiso. Los que añadas tú no se guardan en git.
+De los que ya vienen, 200 son de @NecesitaTu, publicados con su permiso, y 300 de Cdevida (CC BY 4.0,
+https://github.com/Cdevida/vehiculos-3D-espa-a). Los que añadas tú no se guardan en git.

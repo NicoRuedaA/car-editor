@@ -3,7 +3,7 @@ target/
 .DS_Store
 __pycache__/
 
-# Los coches de cada uno. Los 200 que ya vienen se añadieron con «git add -f».
+# Los coches de cada uno. Los que ya vienen se añadieron con «git add -f».
 listos/*
 !listos/grupos.toml
 !listos/LEEME.txt
