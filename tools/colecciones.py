@@ -1057,7 +1057,7 @@ def main():
 
     cli = argparse.ArgumentParser(prog="colecciones.py")
     cli.add_argument("coleccion", type=Path)
-    cli.add_argument("--salida", type=Path, default=Path("listos"))
+    cli.add_argument("--salida", type=Path, default=HERE.parent / "listos")
     cli.add_argument("--solo", nargs="*", default=[])
     cli.add_argument("--a-la-vez", type=int, default=4)
     cli.add_argument("--trabajo", type=Path, default=Path(".cache/coches-colecciones"))

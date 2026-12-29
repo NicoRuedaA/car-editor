@@ -113,10 +113,11 @@ Cada parte enganchada es otro modelo dentro del coche (`listos/<coche>/remolque1
 | `fotos/` | Las de esta guía | Sí |
 | `docs/` | Lo que falta por hacer y por traer | Sí |
 | `src/`, `tests/` | El programa y sus pruebas | Sí |
+| `ficha/`, `conduccion/`, `efectos/`, `crates/` | Lo que comparte con el juego | Sí |
 
 ## De dónde sale
 
-car-editor se hace dentro de Open City, en [`coches/`](https://github.com/NicoRuedaA/open-city/tree/main/coches), y este repositorio es una copia para usarlo suelto. La ficha (`car_files`), la conducción (`car_driving`) y los efectos (`car_effects`) no están copiados: `cargo` los trae de Open City. Si el juego cambia cómo se conduce un coche, `cargo update -p car_files` lo trae aquí.
+car-editor se hace dentro de Open City, en [`coches/`](https://github.com/NicoRuedaA/open-city/tree/main/coches), y este repositorio es una copia para usarlo suelto. `ficha/`, `conduccion/`, `efectos/` y `crates/` también vienen de allí: es lo que comparte con el juego. Los cambios de `crates/` se hacen allí. Los demás, en cualquiera de los dos: `tools/sincronizar.sh`, de Open City, los iguala.
 
 ## Para programar
 

@@ -871,7 +871,7 @@ def main(args):
         cli.add_argument("--nombre", required=True)
         cli.add_argument("--escala", type=float, default=1.0)
         cli.add_argument("--ruedas", type=int, default=4)
-        cli.add_argument("--salida", type=Path, default=Path("listos"))
+        cli.add_argument("--salida", type=Path, default=Path(__file__).resolve().parent.parent / "listos")
         a = cli.parse_args(args)
         if a.nombre != Path(a.nombre).name or a.nombre.startswith("."):
             stop("el nombre es el de una carpeta, sin barras")

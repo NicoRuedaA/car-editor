@@ -2331,7 +2331,6 @@ dependencies = [
 [[package]]
 name = "car_driving"
 version = "0.1.0"
-source = "git+https://github.com/NicoRuedaA/open-city?branch=main#6345fa2081ee15e63869fc35c15ed7e55ffb033c"
 dependencies = [
  "avian3d",
  "bevy",
@@ -2341,7 +2340,6 @@ dependencies = [
 [[package]]
 name = "car_effects"
 version = "0.1.0"
-source = "git+https://github.com/NicoRuedaA/open-city?branch=main#6345fa2081ee15e63869fc35c15ed7e55ffb033c"
 dependencies = [
  "avian3d",
  "bevy",
@@ -2352,7 +2350,6 @@ dependencies = [
 [[package]]
 name = "car_files"
 version = "0.1.0"
-source = "git+https://github.com/NicoRuedaA/open-city?branch=main#6345fa2081ee15e63869fc35c15ed7e55ffb033c"
 dependencies = [
  "serde",
  "serde_json",
@@ -2434,22 +2431,22 @@ dependencies = [
 [[package]]
 name = "city_procgen"
 version = "0.1.0"
-source = "git+https://github.com/NicoRuedaA/open-city?branch=main#6345fa2081ee15e63869fc35c15ed7e55ffb033c"
 dependencies = [
  "city_proto",
  "city_types",
  "libm",
  "rand_chacha",
+ "xxhash-rust",
 ]
 
 [[package]]
 name = "city_proto"
 version = "0.1.0"
-source = "git+https://github.com/NicoRuedaA/open-city?branch=main#6345fa2081ee15e63869fc35c15ed7e55ffb033c"
 dependencies = [
  "bincode",
  "car_files",
  "city_types",
+ "ruzstd",
  "serde",
  "thiserror 2.0.21",
  "toml",
@@ -2458,7 +2455,6 @@ dependencies = [
 [[package]]
 name = "city_render"
 version = "0.1.0"
-source = "git+https://github.com/NicoRuedaA/open-city?branch=main#6345fa2081ee15e63869fc35c15ed7e55ffb033c"
 dependencies = [
  "bevy",
  "car_files",
@@ -2472,7 +2468,6 @@ dependencies = [
 [[package]]
 name = "city_sim"
 version = "0.1.0"
-source = "git+https://github.com/NicoRuedaA/open-city?branch=main#6345fa2081ee15e63869fc35c15ed7e55ffb033c"
 dependencies = [
  "city_proto",
  "city_types",
@@ -2482,13 +2477,13 @@ dependencies = [
  "rand_chacha",
  "rerecast",
  "thiserror 2.0.21",
+ "toml",
  "xxhash-rust",
 ]
 
 [[package]]
 name = "city_stream"
 version = "0.1.0"
-source = "git+https://github.com/NicoRuedaA/open-city?branch=main#6345fa2081ee15e63869fc35c15ed7e55ffb033c"
 dependencies = [
  "bevy_app",
  "bevy_ecs",
@@ -2502,7 +2497,6 @@ dependencies = [
 [[package]]
 name = "city_types"
 version = "0.1.0"
-source = "git+https://github.com/NicoRuedaA/open-city?branch=main#6345fa2081ee15e63869fc35c15ed7e55ffb033c"
 dependencies = [
  "serde",
  "xxhash-rust",
