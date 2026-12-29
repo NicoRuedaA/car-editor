@@ -7,6 +7,7 @@ pub mod camera;
 pub mod car;
 pub mod cars;
 pub mod controls;
+pub mod convoy;
 pub mod dents;
 pub mod effects;
 pub mod meter;

@@ -617,6 +617,10 @@ fn model(ui: &mut Ui, w: &mut World, view: &mut View) {
             ui.end_row();
         };
         line("Chapa", format!("{:.2} m de largo, {:.2} de ancho, {:.2} de alto", out.z, out.x, out.y));
+        if !car.convoy.links.is_empty() {
+            let (lo, hi) = car.frame();
+            line("Con lo que lleva", format!("{:.2} m de largo, en {} partes", hi.z - lo.z, car.parts.len() + 1));
+        }
         line("Caja de choque", format!("{:.2} × {:.2} × {:.2} m", spec.size_m.z, spec.size_m.x, spec.size_m.y));
         line("Ruedas", format!("{}, de {:.0} cm de radio", m.wheels.len(), m.radius * 100.0));
         line("Triángulos de cerca", thousands(drawn[0]));
