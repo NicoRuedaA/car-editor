@@ -8,6 +8,7 @@
 use bevy::asset::RenderAssetUsages;
 use bevy::mesh::{Indices, PrimitiveTopology, VertexAttributeValues};
 use bevy::prelude::*;
+use city_proto::bridge::Span;
 use city_proto::city::Point;
 use city_proto::relief::Relief;
 use city_proto::underpass::carve;
@@ -64,13 +65,13 @@ fn read(mesh: &Mesh, tf: Transform) -> (Vec<[V; 3]>, [bool; 3]) {
         Some(VertexAttributeValues::Float32x4(v)) => Some(v),
         _ => None,
     };
-    let (tan, col) = (float4(Mesh::ATTRIBUTE_TANGENT), float4(Mesh::ATTRIBUTE_COLOR));
+    let (tan, col) = (float4(Mesh::ATTRIBUTE_TANGENT), vertex_colors(mesh));
     let vertex = |i: usize| V {
         pos: tf.transform_point(pos[i].into()),
         nor: tf.rotation * nor.map_or(Vec3::Y, |n| n[i].into()),
         uv: uv.map_or(Vec2::ZERO, |u| u[i].into()),
         tan: tan.map_or(Vec4::X, |t| (tf.rotation * Vec3::new(t[i][0], t[i][1], t[i][2])).extend(t[i][3])),
-        col: col.map_or(Vec4::ONE, |c| c[i].into()),
+        col: col.as_ref().map_or(Vec4::ONE, |c| c[i].into()),
     };
     let order: Vec<usize> = mesh.indices().map_or_else(|| (0..pos.len()).collect(), |i| i.iter().collect());
     (order.chunks_exact(3).map(|t| [vertex(t[0]), vertex(t[1]), vertex(t[2])]).collect(), [uv.is_some(), tan.is_some(), col.is_some()])
@@ -98,6 +99,17 @@ fn outside(tri: &[V; 3], holes: &[[Point; 4]]) -> Vec<Vec<V>> {
     carve(tri, holes, |v| [v.pos.x, v.pos.z], V::lerp).unwrap_or_else(|| vec![tri.to_vec()])
 }
 
+/// Colores por vértice. Los modelos los traen a 16 bits ([`crate::painted::gltf_plugin`]); lo que hace el juego, en
+/// coma flotante.
+pub fn vertex_colors(mesh: &Mesh) -> Option<std::borrow::Cow<'_, [[f32; 4]]>> {
+    match mesh.attribute(Mesh::ATTRIBUTE_COLOR)? {
+        VertexAttributeValues::Float32x4(c) => Some(c.as_slice().into()),
+        VertexAttributeValues::Unorm16x4(c) => Some(c.iter().map(|c| c.map(|v| f32::from(v) / 65535.0)).collect()),
+        VertexAttributeValues::Unorm8x4(c) => Some(c.iter().map(|c| c.map(|v| f32::from(v) / 255.0)).collect()),
+        _ => None,
+    }
+}
+
 /// La malla sin lo que cae dentro de unos huecos, vistos desde arriba.
 pub fn cut(mesh: &Mesh, holes: &[[Point; 4]]) -> Mesh {
     let (triangles, kept) = read(mesh, Transform::default());
@@ -108,6 +120,40 @@ pub fn cut(mesh: &Mesh, holes: &[[Point; 4]]) -> Mesh {
         points.extend(piece);
     }
     write(&points, index, kept)
+}
+
+/// Lo que cae de la malla en los puentes, subido a su tablero. `None` si no cae nada.
+pub fn onto(mesh: &Mesh, spans: &[Span]) -> Option<Mesh> {
+    let (triangles, kept) = read(mesh, Transform::default());
+    let (mut points, mut index): (Vec<V>, Vec<u32>) = (Vec::new(), Vec::new());
+    for (span, i) in spans.iter().flat_map(|s| s.sections().map(move |i| (s, i))) {
+        let quad = span.quad(i, 0.0).map(Vec2::from);
+        let turn = (0..4).map(|k| quad[k].perp_dot(quad[(k + 1) % 4])).sum::<f32>().signum();
+        for tri in &triangles {
+            let mut left = tri.to_vec();
+            let mut next = Vec::new();
+            for k in 0..4 {
+                let (a, b) = (quad[k], quad[(k + 1) % 4]);
+                clip(&left, |p| (b - a).perp_dot(p.xz() - a) * turn, &mut next);
+                std::mem::swap(&mut left, &mut next);
+            }
+            if left.len() < 3 {
+                continue;
+            }
+            let first = points.len() as u32;
+            index.extend((1..left.len() as u32 - 1).flat_map(|k| [first, first + k, first + k + 1]));
+            let middle = left.iter().map(|v| v.pos.xz()).sum::<Vec2>() / left.len() as f32;
+            let [east, south] = span.deck(middle.x, middle.y).map_or([0.0; 2], |d| d.slope);
+            points.extend(left.into_iter().map(|mut v| {
+                v.pos.y += span.level(i, [v.pos.x, v.pos.z]);
+                v.nor = Vec3::new(-east, 1.0, -south).normalize();
+                let t = v.tan.truncate();
+                v.tan = Vec3::new(t.x, t.y + east * t.x + south * t.z, t.z).normalize_or(Vec3::X).extend(v.tan.w);
+                v
+            }));
+        }
+    }
+    (!index.is_empty()).then(|| write(&points, index, kept))
 }
 
 /// La malla `mesh`, colocada con `tf` sobre un suelo llano, tendida sobre el relieve y sin lo que cae
@@ -200,6 +246,38 @@ mod tests {
         for id in [Mesh::ATTRIBUTE_NORMAL, Mesh::ATTRIBUTE_UV_0, Mesh::ATTRIBUTE_TANGENT] {
             assert_eq!(out.attribute(id).unwrap().len(), out.count_vertices());
         }
+    }
+
+    /// Los colores de un modelo se leen igual a 16 bits que en coma flotante.
+    #[test]
+    fn colours_are_read_in_any_format() {
+        let plane = || Plane3d::default().mesh().size(2.0, 2.0).build();
+        let soft = plane().with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, vec![[1.0, 0.0, 0.2, 1.0]; 4]);
+        let mut tight = soft.clone();
+        tight.quantize_float32_attribute(Mesh::ATTRIBUTE_COLOR, bevy::mesh::AttributeQuantization::Unorm16).unwrap();
+        assert!(matches!(tight.attribute(Mesh::ATTRIBUTE_COLOR), Some(VertexAttributeValues::Unorm16x4(_))));
+        for m in [&soft, &tight] {
+            assert_eq!(vertex_colors(m).unwrap()[3], [1.0, 0.0, 0.2, 1.0]);
+        }
+        assert!(vertex_colors(&plane()).is_none());
+    }
+
+    /// La pintura de una calle que pasa por un puente sube con él, y fuera se queda como estaba.
+    #[test]
+    fn paint_climbs_the_bridge() {
+        use city_proto::{bridge::Bridge, city::Finish};
+        let axis = vec![[0.0, 0.0, 0.0], [10.0, 0.0, 2.0], [20.0, 0.0, 2.0]];
+        let plan = Bridge { name: "x".into(), axis, half_width: 3.0, walkway: 0.0, open: None, thickness: 0.8, piers: vec![], parapet: 1.0, finish: Finish::Stone, railing: None, hidden: false };
+        let spans = [Span::new(plan)];
+        let bar = Plane3d::default().mesh().size(40.0, 1.0).build().with_generated_tangents().unwrap();
+        let up = triangles(&onto(&bar, &spans).unwrap());
+        let area: f32 = up.iter().map(|[a, b, c]| (*b - *a).cross(*c - *a).y / 2.0).sum();
+        assert!((area - 20.0).abs() < 1e-2, "{area}");
+        assert!(up.iter().flatten().all(|p| (p.y - (p.x * 0.2).min(2.0)).abs() < 1e-3));
+        let quads: Vec<_> = spans[0].sections().map(|i| spans[0].quad(i, 0.0)).collect();
+        let rest: f32 = triangles(&cut(&bar, &quads)).iter().map(|[a, b, c]| (*b - *a).cross(*c - *a).y / 2.0).sum();
+        assert!((rest - 20.0).abs() < 1e-2);
+        assert!(onto(&bar.translated_by(Vec3::Z * 9.0), &spans).is_none());
     }
 
     /// Lo tendido no tapa las rampas, y del mar no queda nada dentro del hueco.

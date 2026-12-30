@@ -21,6 +21,8 @@ use crate::breakable::{Breakable, PropBox, PropKind};
 use crate::facade_materials::{own_texture, polyhaven_texture};
 
 mod awnings;
+mod bridge;
+mod districts;
 mod facades;
 mod furniture;
 mod garden;
@@ -36,6 +38,8 @@ use city_proto::{FacadeStyle, FacadeTone};
 use city_sim::layout::Layout;
 use city_sim::traffic::LaneGraph;
 pub use city_sim::layout::POND_HALF;
+pub use districts::{Kit, Work};
+pub(crate) use districts::show_stand_ins;
 use facades::{box_front, hollow, ROOM_M, FacadeKit, Front, Look, Side};
 use furniture::{bollard, kiosk, kit_mast_lamp, litter_bin, shelter_signs, terrace, FurnitureMaterials};
 use garden::{hedge_line, monument_garden, plane_tree, planter, topiary, tree_pit, GardenMaterials, Species};
@@ -263,9 +267,56 @@ struct Builder<'a, 'w, 's> {
     kit_meshes: std::collections::HashMap<&'static str, Handle<Mesh>>,
     shared_meshes: std::collections::HashMap<String, Handle<Mesh>>,
     signs: std::collections::HashMap<String, Handle<StandardMaterial>>,
+    grime: Option<Handle<StandardMaterial>>,
+    /// Lo que falta por tender sobre la cuesta: con un distrito montándose en plena partida se hace
+    /// aparte, que es lo que más tarda ([`districts`]). Si no, en el momento.
+    later: Option<Vec<Draped>>,
+    /// Mallas pedidas con [`Builder::brew`] mientras se monta un distrito en plena partida.
+    brewing: Vec<(Handle<Mesh>, Brew)>,
 }
 
+/// Lo que calcula una malla pesada, sin tocar el mundo.
+type Brew = Box<dyn FnOnce(&City) -> Mesh + Send>;
+
+fn with_tangents(mesh: Mesh) -> Mesh {
+    mesh.with_generated_tangents().expect("malla con normales y UV")
+}
+
+/// Con su caja ya calculada: si no, la saca el juego al ponerla, en el hilo principal.
+fn boxed(mut mesh: Mesh) -> Mesh {
+    if let Some(bevy::mesh::VertexAttributeValues::Float32x3(all)) = mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+        && let Some(first) = all.first()
+    {
+        let (lo, hi) = all.iter().fold((Vec3::from(*first), Vec3::from(*first)), |(lo, hi), p| (lo.min(Vec3::from(*p)), hi.max(Vec3::from(*p))));
+        mesh.final_aabb = Some(bevy::shape::Aabb3d { min: lo.into(), max: hi.into() });
+    }
+    mesh
+}
+
+/// Malla por acabar en otro hilo, con su material y su sitio, y si hay que ponerle tangentes.
+type Draped = (Mesh, Handle<StandardMaterial>, Transform, bool);
+
 impl Builder<'_, '_, '_> {
+    /// Malla que tarda en hacerse: hojas, césped. Con un distrito montándose en plena partida se calcula
+    /// en otro hilo y lo que la lleva se ve cuando llega; si no, en el momento.
+    fn brew(&mut self, make: impl FnOnce(&City) -> Mesh + Send + 'static) -> Handle<Mesh> {
+        if self.later.is_none() {
+            let mesh = make(self.city);
+            // Un cuadro de césped puede salir sin briznas.
+            return if mesh.count_vertices() > 0 { self.meshes.add(mesh) } else { self.meshes.reserve_handle() };
+        }
+        let h = self.meshes.reserve_handle();
+        self.brewing.push((h.clone(), Box::new(make)));
+        h
+    }
+
+    /// Pone una malla de [`Builder::brew`] tal cual, sin tenderla sobre la cuesta: para lo que cuelga de un
+    /// objeto o se apoya de una vez.
+    fn brewed(&mut self, mesh: Handle<Mesh>, material: &Handle<StandardMaterial>, tf: Transform) {
+        let e = self.commands.spawn((PlazaPiece, Mesh3d(mesh), MeshMaterial3d(material.clone()), tf)).id();
+        self.adopt(e, tf);
+    }
+
     fn sign(&mut self, name: &str) -> Handle<StandardMaterial> {
         self.signs.entry(name.to_string()).or_insert_with(|| sign_mat(self.materials, self.assets, name)).clone()
     }
@@ -287,7 +338,7 @@ impl Builder<'_, '_, '_> {
 
     /// Lo que hay que subir algo que está en `at` para que se apoye en el suelo.
     fn lift(&self, at: Vec3) -> f32 {
-        self.rigid.unwrap_or_else(|| self.city.ground(at.x, at.z))
+        self.rigid.unwrap_or_else(|| self.city.soil(at.x, at.z))
     }
 
     /// Monta `f` de una pieza, a la altura del suelo en `at`.
@@ -374,6 +425,9 @@ impl Builder<'_, '_, '_> {
 
     fn piece(&mut self, mesh: Mesh, material: &Handle<StandardMaterial>, tf: Transform) {
         let draped = self.group.is_none() && self.rigid.is_none() && self.city.relief.is_some();
+        if draped && let Some(later) = &mut self.later {
+            return later.push((mesh, material.clone(), tf, false));
+        }
         let (mesh, tf) = self.on_slope(mesh, tf);
         let e = self.commands.spawn((
             PlazaPiece,
@@ -384,6 +438,15 @@ impl Builder<'_, '_, '_> {
         if !draped {
             self.adopt(e, tf);
         }
+    }
+
+    /// Pieza para un material con relieve: la malla necesita tangentes, y sacarlas de un suelo grande lleva su
+    /// tiempo. En plena partida, en otro hilo.
+    fn relief_piece(&mut self, mesh: Mesh, material: &Handle<StandardMaterial>, tf: Transform) {
+        if self.group.is_none() && self.rigid.is_none() && let Some(later) = &mut self.later {
+            return later.push((mesh, material.clone(), tf, true));
+        }
+        self.piece(with_tangents(mesh), material, tf);
     }
 
     /// Trozo de rótulo: enseña de `u.0` a `u.1` de la textura.
@@ -457,8 +520,7 @@ impl Builder<'_, '_, '_> {
 
     /// Prisma para materiales con relieve: la malla lleva tangentes.
     fn prism_relief(&mut self, pts: &[(f32, f32)], top: f32, thickness: f32, material: &Handle<StandardMaterial>) {
-        let mesh = Self::prism_mesh(pts, top, thickness).with_generated_tangents().expect("malla con normales y UV");
-        self.piece(mesh, material, Transform::default());
+        self.relief_piece(Self::prism_mesh(pts, top, thickness), material, Transform::default());
     }
 
     fn prism_mesh(pts: &[(f32, f32)], top: f32, thickness: f32) -> Mesh {
@@ -688,170 +750,90 @@ impl Builder<'_, '_, '_> {
     }
 }
 
-/// Monta todo lo que la ciudad tiene colocado, sus calles a mano y lo que se ve a lo lejos.
-/// Devuelve las cajas fijas (centro, tamaño, giro) para la física. Las calles de los distritos en
-/// cuadrícula van aparte ([`crate::roads`]).
-pub fn spawn_scenery(
-    commands: &mut Commands,
-    meshes: &mut Assets<Mesh>,
-    materials: &mut Assets<StandardMaterial>,
-    assets: &AssetServer,
-    city: &City,
-) -> Vec<(Vec3, Vec3, Quat)> {
-    let layouts = Layout::all(city);
-    let nowhere = Layout::default();
-    let pal = Palette {
-        stone: mat(materials, 0.78, 0.73, 0.63, 0.92),
-        iron: mat(materials, 0.16, 0.17, 0.18, 0.6),
-        wood: mat(materials, 0.52, 0.36, 0.22, 0.85),
-        soil: mat(materials, 0.34, 0.27, 0.19, 1.0),
-        white: mat(materials, 0.94, 0.94, 0.92, 0.7),
-        ceramic: mat(materials, 0.62, 0.44, 0.30, 0.88),
-        glass_dark: mat(materials, 0.12, 0.17, 0.21, 0.32),
-        mares: own_mat(materials, assets, "mares", 3.2, Color::WHITE),
-        piedra: own_mat(materials, assets, "piedra", 3.0, Color::WHITE),
-        // Junta de planta cada 3,15 m (tile 4 m × 1/0,63, dos juntas por tile).
-        crema_tex: tex_mat(materials, assets, "crema_curvo", Vec2::splat(0.63), Color::srgb(0.99, 0.95, 0.87)),
-        celosia_i: tex_mat(materials, assets, "celosia_intermodal", Vec2::ONE, Color::WHITE),
-        marco_torre: mat(materials, 0.055, 0.058, 0.065, 0.45),
-        // Cristal tintado de la torre: refleja el cielo.
-        muro_cortina: materials.add(StandardMaterial {
-            base_color: Color::srgb(0.10, 0.13, 0.16),
-            perceptual_roughness: 0.06,
-            metallic: 0.45,
-            reflectance: 0.8,
-            ..default()
-        }),
-        // Lamas de persiana de ~7 cm (16 por tile × 3,5).
-        teja_tex: own_mat(materials, assets, "teja", 3.6, Color::WHITE),
-        tablas: own_mat(materials, assets, "tablas", 1.2, Color::srgb(0.47, 0.32, 0.20)),
-        // Suelos con UV en metros ya divididos por el tamaño de cada textura.
-        asfalto: ktx_mat(materials, assets, "asfalto", 1.0, Color::srgb(0.88, 0.88, 0.89)),
-        asfalto_parche: [Color::srgb(0.70, 0.70, 0.72), Color::srgb(0.97, 0.96, 0.95)].map(|tint| ktx_mat(materials, assets, "asfalto", 1.6, tint)),
-        baldosa: ktx_mat(materials, assets, "acera", 1.0, Color::srgb(0.84, 0.83, 0.82)),
-        baldosa_oscura: ktx_mat(materials, assets, "acera", 1.0, Color::srgb(0.56, 0.55, 0.56)),
-        bordillo: ktx_mat(materials, assets, "acera", 1.0, Color::srgb(1.0, 0.99, 0.97)),
-        tactil: ktx_mat(materials, assets, "tactil", 1.0, Color::srgb(0.66, 0.46, 0.40)),
-        pintura: [Color::srgb(0.96, 0.96, 0.95), Color::srgb(0.95, 0.72, 0.16)].map(|tint| paint_mat(materials, assets, "pintura", tint)),
-        pintura_bus: paint_mat(materials, assets, "bus", Color::srgb(0.96, 0.96, 0.95)),
-        tapa: materials.add(StandardMaterial {
-            base_color_texture: Some(polyhaven_texture(assets, "tapa_albedo", true)),
-            normal_map_texture: Some(polyhaven_texture(assets, "tapa_nor", false)),
-            alpha_mode: AlphaMode::Mask(0.5),
-            metallic: 0.5,
-            perceptual_roughness: 0.55,
-            ..default()
-        }),
-        acera: tex_mat(materials, assets, "acera_gris", Vec2::ONE, Color::WHITE),
-        // Seto de parque: misma hoja fina que el del monumento, un
-        // punto más verde y oscuro. La UV del barrido va en metros/0,9,
-        // así que el ritmo es 1 (antes césped a 2x: grano sin hoja).
-        seto_tex: tex_mat(materials, assets, "seto_claro", Vec2::ONE, Color::srgb(0.46, 0.66, 0.42)),
-        furniture: FurnitureMaterials::new(materials, assets),
-        garden: GardenMaterials::new(materials, assets),
-        caliza: [Color::srgb(1.0, 0.97, 0.94), Color::srgb(0.93, 0.88, 0.84), Color::srgb(0.86, 0.83, 0.80)]
-            .map(|tint| ktx_mat(materials, assets, "caliza", 1.0, tint)),
-        // Las UV del suelo van a 4 m por vuelta; la textura cubre 4,8 m.
-        losas: ktx_mat(materials, assets, "losas", 4.0 / 4.8, Color::WHITE),
-        agua_tex: materials.add(StandardMaterial {
-            base_color: Color::srgb(0.10, 0.16, 0.15),
-            perceptual_roughness: 0.07,
-            normal_map_texture: Some(polyhaven_texture(assets, "agua_nor", false)),
-            uv_transform: bevy::math::Affine2::from_scale(Vec2::splat(0.8)),
-            ..default()
-        }),
-        glass_deep: materials.add(StandardMaterial { base_color: Color::srgb(0.10, 0.16, 0.20), perceptual_roughness: 0.08, ..default() }),
-        glass_clear: materials.add(crate::rooms::window_glass()),
-        glass_shop: materials.add(StandardMaterial {
-            base_color: Color::srgb(0.10, 0.16, 0.20),
-            perceptual_roughness: 0.18,
-            metallic: 0.35,
-            cull_mode: None,
-            ..default()
-        }),
-        teja_oscura: own_mat(materials, assets, "teja", 3.6, Color::srgb(0.84, 0.80, 0.78)),
-        teja_clara: own_mat(materials, assets, "teja", 3.6, Color::srgb(1.0, 0.99, 0.94)),
-        cubierta_gris: tex_mat(materials, assets, "acera_gris", Vec2::splat(0.7), Color::srgb(0.62, 0.60, 0.56)),
-        cubierta_marron: own_mat(materials, assets, "teja", 3.6, Color::srgb(0.76, 0.70, 0.66)),
-        crema_oscura: tex_mat(materials, assets, "crema_curvo", Vec2::splat(0.63), Color::srgb(0.78, 0.70, 0.60)),
-        lona: materials.add(awnings::canvas(assets, Color::WHITE)),
-        playground_rubber: mat(materials, 0.30, 0.42, 0.42, 1.0),
-        playground_teal: mat(materials, 0.20, 0.36, 0.36, 0.85),
-        playground_rust: mat(materials, 0.48, 0.30, 0.22, 0.9),
-        macetero: mat(materials, 0.07, 0.07, 0.08, 0.55),
-        franja_roja: ktx_mat(materials, assets, "acera", 1.25, Color::srgb(0.74, 0.47, 0.40)),
-    };
-    let mut b = Builder {
-        city,
-        openings: city.holes(),
-        rigid: None,
-        layout: &nowhere,
-        commands,
-        meshes,
-        materials,
-        assets,
-        pal,
-        facades: FacadeKit::default(),
-        raised: Vec::new(),
-        trees: Vec::new(),
-        group: None,
-        kit_meshes: Default::default(),
-        shared_meshes: Default::default(),
-        signs: Default::default(),
-    };
-    crate::glass::Panes::note(b.commands, &b.pal.glass_deep);
-    let p = &b.pal;
-    let grounds = [&p.asfalto, &p.baldosa, &p.baldosa_oscura, &p.bordillo, &p.tactil, &p.pintura_bus, &p.acera, &p.losas, &p.franja_roja];
-    for ground in grounds.into_iter().chain(&p.asfalto_parche).chain(&p.pintura) {
-        crate::weather::Wettable::note(b.commands, ground);
-    }
-    crate::weather::note_bulb(b.commands, &p.furniture.lens, LinearRgba::BLACK, LinearRgba::rgb(9000.0, 6200.0, 3400.0));
-    let hollows = layouts.first().map_or(Vec::new(), |l| l.hollows.clone());
-    skyline::skyline(&mut b, city.file.skyline.as_ref(), city.file.sea.as_ref(), &hollows);
-    for h in city.zones.iter().flat_map(|z| &z.scenery.hollows) {
-        dig(&mut b, h);
-    }
-    underpass::underpasses(&mut b);
-    for (zone, layout) in city.zones.iter().zip(&layouts) {
-        b.layout = layout;
-        b.trees.clear();
-        let graph = LaneGraph::of(zone);
-        if let Some(map) = &zone.streets {
-            streets::streets(&mut b, map, &graph);
-        }
-        for p in zone.pieces() {
-            // Lo que cae en la calzada no se pone; `city_tools validate` dice dónde está.
-            if let Some((name, at, margin)) = p.rooted()
-                && let Some(road) = layout.blocked(at.into(), margin)
-            {
-                warn!("«{name}» en ({:.1}, {:.1}) cae en {road}: no se pone", at[0], at[1]);
-                continue;
-            }
-            match p.stands_on() {
-                Some(at) => b.rigidly(at, |b| place(b, p)),
-                None => place(&mut b, p),
-            }
-        }
-        // Al final: la hierba clarea al pie de los árboles.
-        for p in zone.pieces() {
-            if let Piece::Park { ground, lawns, promenade, paths, path_width, no_grass, bald, dry } = p {
-                let paths = paths.iter().map(|w| w.iter().map(|p| Vec2::from(*p)).collect()).collect();
-                park::park(&mut b, &park::Park { ground: *ground, lawns, promenade: *promenade, paths, path_width: *path_width, no_grass, bald, dry });
-            }
-        }
-        if let Some(map) = &zone.streets {
-            streets::grime(&mut b, map, &graph, zone.scenery.grime.as_ref());
+impl Palette {
+    fn new(materials: &mut Assets<StandardMaterial>, assets: &AssetServer) -> Self {
+        Self {
+            stone: mat(materials, 0.78, 0.73, 0.63, 0.92),
+            iron: mat(materials, 0.16, 0.17, 0.18, 0.6),
+            wood: mat(materials, 0.52, 0.36, 0.22, 0.85),
+            soil: mat(materials, 0.34, 0.27, 0.19, 1.0),
+            white: mat(materials, 0.94, 0.94, 0.92, 0.7),
+            ceramic: mat(materials, 0.62, 0.44, 0.30, 0.88),
+            glass_dark: mat(materials, 0.12, 0.17, 0.21, 0.32),
+            mares: own_mat(materials, assets, "mares", 3.2, Color::WHITE),
+            piedra: own_mat(materials, assets, "piedra", 3.0, Color::WHITE),
+            // Junta de planta cada 3,15 m (tile 4 m × 1/0,63, dos juntas por tile).
+            crema_tex: tex_mat(materials, assets, "crema_curvo", Vec2::splat(0.63), Color::srgb(0.99, 0.95, 0.87)),
+            celosia_i: tex_mat(materials, assets, "celosia_intermodal", Vec2::ONE, Color::WHITE),
+            marco_torre: mat(materials, 0.055, 0.058, 0.065, 0.45),
+            // Cristal tintado de la torre: refleja el cielo.
+            muro_cortina: materials.add(StandardMaterial {
+                base_color: Color::srgb(0.10, 0.13, 0.16),
+                perceptual_roughness: 0.06,
+                metallic: 0.45,
+                reflectance: 0.8,
+                ..default()
+            }),
+            // Lamas de persiana de ~7 cm (16 por tile × 3,5).
+            teja_tex: own_mat(materials, assets, "teja", 3.6, Color::WHITE),
+            tablas: own_mat(materials, assets, "tablas", 1.2, Color::srgb(0.47, 0.32, 0.20)),
+            // Suelos con UV en metros ya divididos por el tamaño de cada textura.
+            asfalto: ktx_mat(materials, assets, "asfalto", 1.0, Color::srgb(0.88, 0.88, 0.89)),
+            asfalto_parche: [Color::srgb(0.70, 0.70, 0.72), Color::srgb(0.97, 0.96, 0.95)].map(|tint| ktx_mat(materials, assets, "asfalto", 1.6, tint)),
+            baldosa: ktx_mat(materials, assets, "acera", 1.0, Color::srgb(0.84, 0.83, 0.82)),
+            baldosa_oscura: ktx_mat(materials, assets, "acera", 1.0, Color::srgb(0.56, 0.55, 0.56)),
+            bordillo: ktx_mat(materials, assets, "acera", 1.0, Color::srgb(1.0, 0.99, 0.97)),
+            tactil: ktx_mat(materials, assets, "tactil", 1.0, Color::srgb(0.66, 0.46, 0.40)),
+            pintura: [Color::srgb(0.96, 0.96, 0.95), Color::srgb(0.95, 0.72, 0.16)].map(|tint| paint_mat(materials, assets, "pintura", tint)),
+            pintura_bus: paint_mat(materials, assets, "bus", Color::srgb(0.96, 0.96, 0.95)),
+            tapa: materials.add(StandardMaterial {
+                base_color_texture: Some(polyhaven_texture(assets, "tapa_albedo", true)),
+                normal_map_texture: Some(polyhaven_texture(assets, "tapa_nor", false)),
+                alpha_mode: AlphaMode::Mask(0.5),
+                metallic: 0.5,
+                perceptual_roughness: 0.55,
+                ..default()
+            }),
+            acera: tex_mat(materials, assets, "acera_gris", Vec2::ONE, Color::WHITE),
+            // Seto de parque: misma hoja fina que el del monumento, un
+            // punto más verde y oscuro. La UV del barrido va en metros/0,9,
+            // así que el ritmo es 1 (antes césped a 2x: grano sin hoja).
+            seto_tex: tex_mat(materials, assets, "seto_claro", Vec2::ONE, Color::srgb(0.46, 0.66, 0.42)),
+            furniture: FurnitureMaterials::new(materials, assets),
+            garden: GardenMaterials::new(materials, assets),
+            caliza: [Color::srgb(1.0, 0.97, 0.94), Color::srgb(0.93, 0.88, 0.84), Color::srgb(0.86, 0.83, 0.80)]
+                .map(|tint| ktx_mat(materials, assets, "caliza", 1.0, tint)),
+            // Las UV del suelo van a 4 m por vuelta; la textura cubre 4,8 m.
+            losas: ktx_mat(materials, assets, "losas", 4.0 / 4.8, Color::WHITE),
+            agua_tex: materials.add(StandardMaterial {
+                base_color: Color::srgb(0.10, 0.16, 0.15),
+                perceptual_roughness: 0.07,
+                normal_map_texture: Some(polyhaven_texture(assets, "agua_nor", false)),
+                uv_transform: bevy::math::Affine2::from_scale(Vec2::splat(0.8)),
+                ..default()
+            }),
+            glass_deep: materials.add(StandardMaterial { base_color: Color::srgb(0.10, 0.16, 0.20), perceptual_roughness: 0.08, ..default() }),
+            glass_clear: materials.add(crate::rooms::window_glass()),
+            glass_shop: materials.add(StandardMaterial {
+                base_color: Color::srgb(0.10, 0.16, 0.20),
+                perceptual_roughness: 0.18,
+                metallic: 0.35,
+                cull_mode: None,
+                ..default()
+            }),
+            teja_oscura: own_mat(materials, assets, "teja", 3.6, Color::srgb(0.84, 0.80, 0.78)),
+            teja_clara: own_mat(materials, assets, "teja", 3.6, Color::srgb(1.0, 0.99, 0.94)),
+            cubierta_gris: tex_mat(materials, assets, "acera_gris", Vec2::splat(0.7), Color::srgb(0.62, 0.60, 0.56)),
+            cubierta_marron: own_mat(materials, assets, "teja", 3.6, Color::srgb(0.76, 0.70, 0.66)),
+            crema_oscura: tex_mat(materials, assets, "crema_curvo", Vec2::splat(0.63), Color::srgb(0.78, 0.70, 0.60)),
+            lona: materials.add(awnings::canvas(assets, Color::WHITE)),
+            playground_rubber: mat(materials, 0.30, 0.42, 0.42, 1.0),
+            playground_teal: mat(materials, 0.20, 0.36, 0.36, 0.85),
+            playground_rust: mat(materials, 0.48, 0.30, 0.22, 0.9),
+            macetero: mat(materials, 0.07, 0.07, 0.08, 0.55),
+            franja_roja: ktx_mat(materials, assets, "acera", 1.25, Color::srgb(0.74, 0.47, 0.40)),
         }
     }
-    crate::scenic::room_lights(b.commands, &city.rooms);
-    let raised = b.raised;
-    for f in &city.file.furnished {
-        match f.room {
-            city::Room::LivingRoom => crate::polyhaven::spawn_habitacion_piloto(commands, meshes, materials, assets, f.center.into()),
-            city::Room::KitchenAndBath => crate::interior::spawn_piso_hero(commands, meshes, materials, assets, f),
-        }
-    }
-    raised
 }
 
 /// Paredes y fondo de un hueco del suelo.
@@ -878,7 +860,7 @@ fn dig(b: &mut Builder, h: &city::Hollow) {
             let base = pos.len() as u32;
             for (t, top) in [(w[0], true), (w[1], true), (w[1], false), (w[0], false)] {
                 let c = p.lerp(q, t);
-                let y = if top { b.city.ground(c.x, c.y) } else { h.floor };
+                let y = if top { b.city.soil(c.x, c.y) } else { h.floor };
                 pos.push([c.x, y, c.y]);
                 nor.push([inward.x, 0.0, inward.y]);
                 uv.push([(run + len * t) / 4.0, -y / 4.0]);
@@ -995,12 +977,12 @@ fn place(b: &mut Builder, piece: &Piece) {
         Piece::Station { at: [x, z], sign } => halls::station(b, *x, *z, sign.as_deref()),
         Piece::RailTrack { from, to } => rail_track(b, *from, *to),
         Piece::RoofSign { at: [x, z], y, width, sign } => roof_sign(b, Vec3::new(*x, *y, *z), *width, sign),
-        Piece::Water { corners, y, look } => {
+        Piece::Water { corners, y, look, color } => {
             let pts: Vec<_> = corners.iter().map(|p| pair(*p)).collect();
             let level = b.city.water_level(corners, *y, *look);
             let mesh = Builder::prism_mesh(&pts, level, 0.05);
             let m = b.pal.piedra.clone();
-            let pool = crate::water::Pool { level, look: Some(*look) };
+            let pool = crate::water::Pool { level, look: Some(*look), color: *color };
             b.commands.spawn((PlazaPiece, Name::new("agua"), pool, Mesh3d(b.meshes.add(mesh)), MeshMaterial3d(m), Transform::default()));
         }
         Piece::Jets { streams } => {
@@ -1029,11 +1011,10 @@ fn place(b: &mut Builder, piece: &Piece) {
                 e.insert(crate::weather::StreetLight { lumens: *lumens, turn: 0.3 });
             }
         }
-        Piece::Model { file, at: [x, z], y, yaw_deg, scale, absolute, hide_beyond, backdrop, solid, bob } => {
-            let ground = if *absolute { 0.0 } else { b.city.ground(*x, *z) };
-            let tf = Transform::from_xyz(*x, *y + ground, *z).with_rotation(Quat::from_rotation_y(yaw_deg.to_radians())).with_scale(Vec3::splat(*scale));
+        Piece::Model { scale, hide_beyond, backdrop, solid, bob, .. } => {
+            let Some((file, tf)) = districts::model_place(b.city, piece) else { return };
             let scene = b.assets.load(bevy::gltf::GltfAssetLabel::Scene(0).from_asset(format!("{CITY_SOURCE}://models/{file}")));
-            let mut e = b.commands.spawn((Name::new(format!("modelo {file}")), WorldAssetRoot(scene), tf, Visibility::default()));
+            let mut e = b.commands.spawn((Name::new(format!("modelo {file}")), crate::weathered::CityModel, WorldAssetRoot(scene), tf, Visibility::default()));
             if *hide_beyond > 0.0 || *backdrop {
                 e.insert(crate::scenic::Scenic { hide_beyond: *hide_beyond, backdrop: *backdrop });
             }
@@ -1646,6 +1627,22 @@ mod obstacle_tests {
     use city_proto::city::{cities_dir, installed};
     use city_sim::traffic::LaneKind;
 
+    /// La ciudad entera de una vez.
+    fn spawn_scenery(
+        commands: &mut Commands,
+        meshes: &mut Assets<Mesh>,
+        materials: &mut Assets<StandardMaterial>,
+        assets: &AssetServer,
+        city: &City,
+    ) -> Vec<(Vec3, Vec3, Quat)> {
+        let (mut kit, mut raised) = Kit::new(commands, meshes, materials, assets, city);
+        for zone in 0..city.zones.len() {
+            let mut work = Work::new(city, zone);
+            while !work.step(&mut kit, commands, meshes, materials, assets, city, &mut raised) {}
+        }
+        raised
+    }
+
     #[derive(Resource)]
     struct Which(City);
 
@@ -1657,15 +1654,34 @@ mod obstacle_tests {
     struct Solids(Vec<(Vec3, Vec3, Quat)>);
 
     fn built(id: &str) -> App {
+        built_from(City::load(&cities_dir().join(id)).unwrap())
+    }
+
+    fn built_from(city: City) -> App {
         let mut app = App::new();
         app.add_plugins((MinimalPlugins, AssetPlugin::default(), bevy::mesh::MeshPlugin, bevy::image::ImagePlugin::default()))
             .init_asset::<StandardMaterial>()
             .init_asset::<bevy::world_serialization::WorldAsset>()
             .init_resource::<Solids>()
-            .insert_resource(Which(City::load(&cities_dir().join(id)).unwrap()))
+            .insert_resource(Which(city))
             .add_systems(Startup, build);
         app.update();
         app
+    }
+
+    /// Con `hidden` no se dibujan las calles, y lo demás del distrito sigue en su sitio.
+    #[test]
+    fn hidden_streets_are_not_drawn() {
+        let count = |hidden: bool| {
+            let mut city = City::load(&cities_dir().join("ejemplo")).unwrap();
+            city.zones.iter_mut().filter_map(|z| z.streets.as_mut()).for_each(|m| m.hidden = hidden);
+            let mut app = built_from(city);
+            let world = app.world_mut();
+            (world.query::<&Mesh3d>().iter(world).count(), world.query::<&Breakable>().iter(world).count())
+        };
+        let ((seen, props), (left, same)) = (count(false), count(true));
+        assert!(left < seen, "con `hidden` hay {left} mallas; sin él, {seen}");
+        assert_eq!(props, same);
     }
 
     /// Nada con choque en el recorrido de los coches: ni edificios, ni
@@ -1675,6 +1691,33 @@ mod obstacle_tests {
         for id in installed() {
             nothing_solid(&id, built(&id));
         }
+    }
+
+    /// La ciudad de los puentes se monta entera: tablero, rayas y farolas a su altura, y nada en medio de
+    /// los carriles, ni arriba ni abajo.
+    #[test]
+    fn bridges_are_drawn_where_they_are_stepped_on() {
+        let id = "../tools/ciudades/prueba_puentes";
+        let mut app = built(id);
+        let mut tops = std::collections::BTreeMap::<String, f32>::new();
+        let world = app.world_mut();
+        let pieces: Vec<(String, Handle<Mesh>)> = world.query::<(&Name, &Mesh3d)>().iter(world).map(|(n, m)| (n.to_string(), m.0.clone())).collect();
+        for (name, mesh) in pieces.into_iter().filter(|(n, _)| n.contains("puente")) {
+            let mesh = world.resource::<Assets<Mesh>>().get(&mesh).unwrap();
+            let top = mesh.attribute(Mesh::ATTRIBUTE_POSITION).unwrap().as_float3().unwrap().iter().map(|p| p[1]).fold(f32::MIN, f32::max);
+            tops.entry(name).and_modify(|t| *t = t.max(top)).or_insert(top);
+        }
+        let near = |name: &str, y: f32| assert!(tops.get(name).is_some_and(|t| (t - y).abs() < 0.02), "{name} a {y}: {tops:?}");
+        near("calzada del puente", 4.7 - 0.06);
+        near("acera del puente", 4.7);
+        near("barandilla del puente", 5.7);
+        // Las farolas del puente, de pie en su acera.
+        let world = app.world_mut();
+        let lamps: Vec<Vec3> = world.query::<(&Breakable, &Transform)>().iter(world).map(|(_, t)| t.translation).collect();
+        for (x, z, y) in [(128.0, 58.7, 0.7), (94.0, 187.0, 4.7), (70.0, 150.0, 0.0)] {
+            assert!(lamps.iter().any(|p| p.xz().distance(Vec2::new(x, z)) < 0.3 && (p.y - y).abs() < 0.1), "farola en ({x}, {z}) a {y}: {lamps:?}");
+        }
+        nothing_solid("prueba_puentes", app);
     }
 
     fn nothing_solid(id: &str, mut app: App) {
@@ -1694,16 +1737,19 @@ mod obstacle_tests {
         let city = &app.world().resource::<Which>().0;
         let graphs: Vec<LaneGraph> = city.zones.iter().filter(|z| z.is_free()).map(LaneGraph::of).collect();
         let mut bad = std::collections::BTreeSet::new();
-        for lane in graphs.iter().flat_map(|g| &g.lanes) {
+        // Los que pasan bajo un puente.
+        let under = |g: &LaneGraph, k: usize| city.spans.iter().any(|s| g.runs(s)[k].iter().any(|r| r.1));
+        for (lane, under) in graphs.iter().flat_map(|g| g.lanes.iter().enumerate().map(|(k, l)| (l, under(g, k)))) {
             let clear = if lane.kind == LaneKind::Road { 1.0 } else { 0.9 };
             for k in 0..=(lane.length / 0.5) as usize {
                 let (p, _) = lane.pose_at(k as f32 * 0.5);
                 // Lo que hay encima de un túnel no estorba dentro.
-                let floor = if lane.below { city.ground_below(p[0], p[1]) } else { city.ground(p[0], p[1]) };
+                let floor = if lane.below || under { city.ground_below(p[0], p[1]) } else { city.ground(p[0], p[1]) };
                 for (name, c, size, rot) in &solids {
                     let q = rot.inverse() * (Vec3::new(p[0], c.y, p[1]) - *c);
                     let gap = Vec2::new((q.x.abs() - size.x / 2.0).max(0.0), (q.z.abs() - size.z / 2.0).max(0.0));
-                    if gap.length() < clear && c.y - size.y / 2.0 < floor + 3.0 {
+                    // Ni lo que queda debajo del puente por el que se va.
+                    if gap.length() < clear && c.y - size.y / 2.0 < floor + 3.0 && c.y + size.y / 2.0 > floor - 0.2 {
                         bad.insert(format!("{name} en ({:.1}, {:.1}), {:.1} x {:.1}", c.x, c.z, size.x, size.z));
                     }
                 }

@@ -14,10 +14,15 @@ pub mod fountain;
 pub mod glass;
 pub mod interior;
 pub mod lawn;
+pub mod light_bake;
+pub mod skylight;
+pub mod weathered;
 pub mod jagged;
 pub mod pile;
 pub mod roots;
 pub mod meshy;
+mod model_parts;
+pub mod painted;
 pub mod plaza;
 pub mod polyhaven;
 pub mod district;
@@ -96,8 +101,16 @@ impl Plugin for CityRenderPlugin {
             bevy::asset::embedded_asset!(app, "water.wesl");
             app.add_plugins(MaterialPlugin::<water::WaterMaterial>::default())
                 .add_systems(Update, (water::dress_pool, water::light_pools, water::splash).chain());
+            if !std::env::var("OC_DESGASTE").is_ok_and(|v| v == "0") {
+                bevy::asset::embedded_asset!(app, "weathered.wesl");
+                app.add_plugins(MaterialPlugin::<weathered::WeatheredMaterial>::default()).add_systems(Update, weathered::dress.after(painted::dress));
+            } else {
+                app.init_asset::<weathered::WeatheredMaterial>();
+            }
+            skylight::plugin(app);
             weather::plugin(app);
             fountain::plugin(app);
+            model_parts::plugin(app);
             aura::plugin(app);
         }
         app.add_systems(
@@ -115,7 +128,7 @@ impl Plugin for CityRenderPlugin {
                 destruction::cleanup_damage_marks,
             ),
         );
-        app.add_systems(Update, (scenic::dress, scenic::light_rooms, scenic::roll.run_if(resource_exists::<Assets<StandardMaterial>>)));
+        app.add_systems(Update, (scenic::dress, scenic::light_rooms, plaza::show_stand_ins, scenic::roll.run_if(resource_exists::<Assets<StandardMaterial>>)));
         // Antes de unir piezas (PostUpdate, varios fotogramas después de
         // cargar): los grupos se hacen por material.
         app.init_resource::<glass::Panes>().init_resource::<facade_materials::FacadeMaterials>().add_systems(
