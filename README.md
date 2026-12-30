@@ -109,15 +109,15 @@ Cada parte enganchada es otro modelo dentro del coche (`listos/<coche>/remolque1
 | `miniaturas/` | Las fotos de la lista | Las de esos 617 |
 | `copias/` | Lo que se sustituye al rehacer un modelo | No |
 | `tools/` | Los conversores de Blender | Sí, menos `ktx/` |
-| `assets/` | El cielo | Sí |
+| `assets/` | El cielo, y la lista de materiales del juego | Sí |
 | `fotos/` | Las de esta guía | Sí |
 | `docs/` | Lo que falta por hacer y por traer | Sí |
 | `src/`, `tests/` | El programa y sus pruebas | Sí |
-| `ficha/`, `conduccion/`, `efectos/`, `crates/` | Lo que comparte con el juego | Sí |
+| `ficha/`, `conduccion/`, `efectos/`, `crates/`, `data/` | Lo que comparte con el juego | Sí |
 
 ## De dónde sale
 
-car-editor se hace dentro de Open City, en [`coches/`](https://github.com/NicoRuedaA/open-city/tree/main/coches), y este repositorio es una copia para usarlo suelto. `ficha/`, `conduccion/`, `efectos/` y `crates/` también vienen de allí: es lo que comparte con el juego. Los cambios de `crates/` se hacen allí. Los demás, en cualquiera de los dos: `tools/sincronizar.sh`, de Open City, los iguala.
+car-editor se hace dentro de Open City, en [`coches/`](https://github.com/NicoRuedaA/open-city/tree/main/coches), y este repositorio es una copia para usarlo suelto. `ficha/`, `conduccion/`, `efectos/`, `crates/`, `data/` y `assets/materials/pintados/` también vienen de allí: es lo que comparte con el juego. Los cambios de los tres últimos se hacen allí. Los demás, en cualquiera de los dos: `tools/sincronizar.sh`, de Open City, los iguala.
 
 ## Para programar
 

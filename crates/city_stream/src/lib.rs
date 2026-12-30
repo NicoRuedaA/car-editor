@@ -3,6 +3,7 @@
 //! y el colisionador `city_physics`, ambos a partir de [`StructActive`].
 
 pub mod contract;
+pub mod districts;
 pub mod lod;
 pub mod navsource;
 pub mod occlusion;
@@ -19,6 +20,7 @@ use std::collections::{BTreeMap, BTreeSet};
 pub use city_procgen::imported::{facade_module, pane_code, shell, FacadeModule, ShellDetail, FACADE_PARAPET_H, WINDOW_GLASS};
 pub use city_procgen::mesh::Mesh as FacadeMesh;
 pub use contract::*;
+pub use districts::*;
 pub use lod::*;
 pub use occlusion::*;
 pub use streaming::*;
@@ -272,6 +274,8 @@ impl Plugin for CityStreamPlugin {
             .init_resource::<ParcelCatalog>()
             .init_resource::<ParcelStateCache>()
             .init_resource::<DebrisCache>()
+            .add_message::<DistrictAwake>()
+            .add_message::<DistrictAsleep>()
             .add_message::<LoadParcel>()
             .add_message::<UnloadParcel>()
             .add_message::<RubbleHit>()
@@ -392,7 +396,7 @@ pub fn select_parcel_layers(
         // Excepción de LOD2 → LOD1 si hay algún nodo colapsado (documento 04 §1).
         let exterior_collapsed = p.graph.nodes().iter().any(|n| n.state == NodeState::Collapsed);
         let portal_open = p.doors.keys().any(|&uid| door_open(p, holds.as_deref(), uid));
-        let st = parcel_stream_state_hysteresis(prev.get(&b.parcel).copied(), d, false, portal_open, exterior_collapsed);
+        let st = parcel_stream_state(prev.get(&b.parcel).copied(), d, portal_open, exterior_collapsed);
         states.insert(b.parcel, st);
     }
     for (e, r, cur) in &roots {
@@ -402,7 +406,7 @@ pub fn select_parcel_layers(
             ParcelLayer::Lod1 => st.lod == Lod::Lod1,
             ParcelLayer::Lod2 => st.lod == Lod::Lod2,
             ParcelLayer::Interior => st.interior,
-            ParcelLayer::Collision => false, // nunca visible; su carga la decide `collision`
+            ParcelLayer::Collision => false, // no se ve nunca
         });
         if cur != Some(&want) {
             commands.entity(e).insert(want);

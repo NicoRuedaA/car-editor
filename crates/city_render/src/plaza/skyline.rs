@@ -156,10 +156,13 @@ pub(super) fn skyline(b: &mut Builder, view: Option<&Skyline>, sea: Option<&Sea>
     }
     // `near`: entre los distritos y la llanura, el suelo del relieve.
     let (mut ground, mut near) = (Shape::default(), Shape::default());
-    let g = 2600.0;
+    let [x0, z0, x1, z1] = b.city.plain(2600.0);
     let mut flat = |lo: Vec2, hi: Vec2| ground.quad([Vec3::new(lo.x, -0.14, hi.y), Vec3::new(hi.x, -0.14, hi.y), Vec3::new(hi.x, -0.14, lo.y), Vec3::new(lo.x, -0.14, lo.y)], None, [1.0; 3]);
-    if hollows.is_empty() && b.city.relief.is_none() {
-        flat(Vec2::splat(-g), Vec2::splat(g));
+    let brought = !b.city.zones.is_empty() && b.city.zones.iter().all(|z| z.streets.as_ref().is_some_and(|m| m.hidden));
+    if brought {
+        // Con `hidden` en todos los distritos el suelo lo traen los modelos, también el de alrededor.
+    } else if hollows.is_empty() && b.city.relief.is_none() {
+        flat(Vec2::new(x0, z0), Vec2::new(x1, z1));
     } else {
         // Alrededor de los huecos y del relieve, cuatro losas; entre ellas, lo que dejan. Los distritos
         // ya traen su suelo.
@@ -167,7 +170,7 @@ pub(super) fn skyline(b: &mut Builder, view: Option<&Skyline>, sea: Option<&Sea>
         let (lo, hi) = hills.map_or_else(|| city_sim::hollow::bounds(&hollows), |[x0, z0, x1, z1]| (Vec2::new(x0, z0), Vec2::new(x1, z1)));
         let square = |[x0, z0, x1, z1]: Rect| vec![Vec2::new(x0, z0), Vec2::new(x1, z0), Vec2::new(x1, z1), Vec2::new(x0, z1)];
         hollows.extend(b.city.zones.iter().filter(|_| hills.is_some()).map(|z| square(z.rect())));
-        for (a, c) in city_sim::hollow::frame(lo, hi, g) {
+        for (a, c) in city_sim::hollow::frame(lo, hi, [x0, z0, x1, z1]) {
             flat(a, c);
         }
         for p in city_sim::hollow::cut(&[lo, Vec2::new(hi.x, lo.y), hi, Vec2::new(lo.x, hi.y)], &hollows) {
@@ -178,7 +181,9 @@ pub(super) fn skyline(b: &mut Builder, view: Option<&Skyline>, sea: Option<&Sea>
         }
     }
     let tiles = b.pal.baldosa.clone();
-    b.backdrop(tiled(ground), &tiles);
+    if !ground.pos.is_empty() {
+        b.backdrop(tiled(ground), &tiles);
+    }
     if !near.pos.is_empty() {
         b.piece(tiled(near), &tiles, Transform::default());
     }

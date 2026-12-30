@@ -312,7 +312,7 @@ pub(super) fn monument(b: &mut Builder, center: Vec2, lettering: Option<&[String
     let water = b.pal.agua_tex.clone();
     let mesh = Builder::prism_mesh(&ellipse_pts(cx, cz, 15.8, 9.45, 48), crate::water::LEVEL_M, 0.28);
     let tf = Transform::from_xyz(0.0, b.lift(Vec3::new(cx, 0.0, cz)), 0.0);
-    b.commands.spawn((PlazaPiece, Name::new("agua"), crate::water::Pool { level: tf.translation.y + crate::water::LEVEL_M, look: None }, Mesh3d(b.meshes.add(mesh)), MeshMaterial3d(water), tf));
+    b.commands.spawn((PlazaPiece, Name::new("agua"), crate::water::Pool { level: tf.translation.y + crate::water::LEVEL_M, look: None, color: None }, Mesh3d(b.meshes.add(mesh)), MeshMaterial3d(water), tf));
     b.prism(&ellipse_pts(cx, cz, 6.6, 4.5, 40), 0.52, 0.52, &b.pal.stone.clone());
     b.prism(&ellipse_pts(cx, cz, 6.2, 4.1, 40), 0.60, 0.20, &soil);
     b.collider(Vec3::new(cx, 0.26, cz), Vec3::new(9.4, 0.52, 6.2));
@@ -324,7 +324,9 @@ pub(super) fn monument(b: &mut Builder, center: Vec2, lettering: Option<&[String
         let at = origin + block.center;
         let stone = stones[(rand01(i as u32 * 13 + 5) * 3.0) as usize % 3].clone();
         let e = b.prop(PropKind::Stone, at, block.size.y, |b| {
-            b.piece(rough_block(block, i as u32 * 101 + 9), &stone, Transform::from_translation(at));
+            let shape = *block;
+            let mesh = b.brew(move |_| rough_block(&shape, i as u32 * 101 + 9));
+            b.brewed(mesh, &stone, Transform::from_translation(at));
             b.collider(at, block.size * 0.98);
             if let Some(letters) = letters.as_ref().filter(|_| block.letters != 0.0) {
                 // Tres láminas seguidas dan grueso al metal de las letras.

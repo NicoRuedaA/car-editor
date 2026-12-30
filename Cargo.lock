@@ -2462,7 +2462,9 @@ dependencies = [
  "city_sim",
  "city_stream",
  "city_types",
+ "serde",
  "serde_json",
+ "toml",
 ]
 
 [[package]]
