@@ -25,6 +25,7 @@ Esta lista la escribe `python3 tools/lista.py` con las fichas: no se cambia a ma
 | [Clásicos](#clásicos) | 31 |
 | [Todoterrenos, camionetas y furgonetas](#todoterrenos-camionetas-y-furgonetas) | 38 |
 | [Turismos](#turismos) | 43 |
+| [Para descargar aparte](#para-descargar-aparte), no incluidos | 11 |
 
 ## Policía
 
@@ -722,3 +723,23 @@ Esta lista la escribe `python3 tools/lista.py` con las fichas: no se cambia a ma
 | [Volkswagen Passat](../miniaturas/volkswagen_passat.png) | Volkswagen Passat B8, 2015 | `volkswagen_passat` | @NecesitaTu |
 | [Volkswagen Polo](../miniaturas/volkswagen_polo.png) | Volkswagen Polo III 1.4, 2000 | `volkswagen_polo` | @NecesitaTu |
 | [Volkswagen Polo V](../miniaturas/volkswagen_polo_v.png) | Volkswagen Polo V, 2011 | `volkswagen_polo_v` | @NecesitaTu |
+
+## Para descargar aparte
+
+No vienen con car-editor. Se descomprimen en `listos/`.
+
+**[Vehículos de Albacete](https://github.com/rubmoyanop/vehiculos-albacete)**, de Rubén Moyano, con licencia CC0 1.0:
+
+| Vehículo | Carpeta |
+| :--- | :--- |
+| Albacete · Línea B · 986 | `ab_bus` |
+| Albacete GT-02 | `albacete_gt02` |
+| Carga 02 | `carga_02` |
+| Cuarzo 04 | `cuarzo_04` |
+| La Quince D | `la_quince_d` |
+| Patrulla Azul | `patrulla_azul` |
+| Patrulla Distrito 02 | `patrulla_02` |
+| Portes Albacete | `portes_albacete` |
+| Servicios 02 | `servicios_02` |
+| Taxi 042 | `taxi_042` |
+| Urgencias 112 | `urgencias_112` |

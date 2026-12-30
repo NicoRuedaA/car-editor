@@ -124,7 +124,7 @@ car-editor se hace dentro de Open City, en [`coches/`](https://github.com/NicoRu
 - `cargo test --release` pasa las pruebas. Las de `tests/garage.rs` leen la ficha de todos los coches de `listos/`.
 - `CE_GUION="coche seat_ibiza; tecla KeyW 3; foto /tmp/a.png"` lo maneja sin manos y sin abrir ventana. Las órdenes están en `src/script.rs`. No suena por los altavoces, salvo con `CE_SONIDO=1`.
 - `CE_GUION=miniaturas` rehace las fotos de la lista.
-- `python3 tools/lista.py` rehace [docs/vehiculos.md](docs/vehiculos.md). Hay que lanzarlo al añadir, quitar o renombrar un coche de los que van en git.
+- `python3 tools/lista.py` rehace [docs/vehiculos.md](docs/vehiculos.md). Hay que lanzarlo al añadir, quitar o renombrar un coche de los que van en git. Con `--comprobar` solo dice si está al día.
 
 ## Créditos
 
