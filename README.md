@@ -2,7 +2,7 @@
 
 Programa para ver, conducir y ajustar los coches de [Open City](https://github.com/NicoRuedaA/open-city) en una explanada con líneas, sin abrir el juego. Está hecho con Rust y Bevy.
 
-Trae 617 vehículos: turismos, deportivos, todoterrenos, furgonetas, campers, camiones, autobuses, ambulancias, patrullas, motos, bicicletas, patinetes, maquinaria de obra, agrícola y de mina, tráileres, coches con remolque y militares. **200 modelos son de [@NecesitaTu](https://x.com/NecesitaTu)**, y se publican con su permiso; **los otros 417, de [Cdevida](https://github.com/Cdevida/vehiculos-3D-espa-a)**, con licencia CC BY 4.0 ([créditos](#créditos)). Para añadir los tuyos: [COCHES.md](https://github.com/NicoRuedaA/open-city/blob/main/docs/COCHES.md).
+Trae **[617 vehículos](docs/vehiculos.md)**: turismos, deportivos, todoterrenos, furgonetas, campers, camiones, autobuses, ambulancias, patrullas, motos, bicicletas, patinetes, maquinaria de obra, agrícola y de mina, tráileres, coches con remolque y militares. **200 modelos son de [@NecesitaTu](https://x.com/NecesitaTu)**, y se publican con su permiso; **los otros 417, de [Cdevida](https://github.com/Cdevida/vehiculos-3D-espa-a)**, con licencia CC BY 4.0 ([créditos](#créditos)). Para añadir los tuyos: [COCHES.md](https://github.com/NicoRuedaA/open-city/blob/main/docs/COCHES.md).
 
 ![Un SEAT 600 en el eslalon, con la lista de coches a la izquierda y los ajustes a la derecha](fotos/editor.jpg)
 
@@ -117,7 +117,7 @@ Cada parte enganchada es otro modelo dentro del coche (`listos/<coche>/remolque1
 | `tools/` | Los conversores de Blender | Sí, menos `ktx/` |
 | `assets/` | El cielo, y la lista de materiales del juego | Sí |
 | `fotos/` | Las de esta guía | Sí |
-| `docs/` | Lo que falta por hacer y por traer | Sí |
+| `docs/` | La [lista de vehículos](docs/vehiculos.md), y lo que falta por hacer y por traer | Sí |
 | `src/`, `tests/` | El programa y sus pruebas | Sí |
 | `ficha/`, `conduccion/`, `efectos/`, `crates/`, `data/` | Lo que comparte con el juego | Sí |
 
@@ -130,6 +130,7 @@ car-editor se hace dentro de Open City, en [`coches/`](https://github.com/NicoRu
 - `cargo test --release` pasa las pruebas. Las de `tests/garage.rs` leen la ficha de todos los coches de `listos/`.
 - `CE_GUION="coche seat_ibiza; tecla KeyW 3; foto /tmp/a.png"` lo maneja sin manos y sin abrir ventana. Las órdenes están en `src/script.rs`. No suena por los altavoces, salvo con `CE_SONIDO=1`.
 - `CE_GUION=miniaturas` rehace las fotos de la lista.
+- `python3 tools/lista.py` rehace [docs/vehiculos.md](docs/vehiculos.md). Hay que lanzarlo al añadir, quitar o renombrar un coche de los que van en git. Con `--comprobar` solo dice si está al día.
 
 ## Créditos
 
