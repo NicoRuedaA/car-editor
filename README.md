@@ -115,15 +115,15 @@ Cada parte enganchada es otro modelo dentro del coche (`listos/<coche>/remolque1
 | `miniaturas/` | Las fotos de la lista | Las de esos 619 |
 | `copias/` | Lo que se sustituye al rehacer un modelo | No |
 | `tools/` | Los conversores de Blender | Sí, menos `ktx/` |
-| `assets/` | El cielo, y la lista de materiales del juego | Sí |
+| `assets/` | El cielo | Sí |
 | `fotos/` | Las de esta guía | Sí |
 | `docs/` | La [lista de vehículos](docs/vehiculos.md), y lo que falta por hacer y por traer | Sí |
 | `src/`, `tests/` | El programa y sus pruebas | Sí |
-| `ficha/`, `conduccion/`, `efectos/`, `crates/`, `data/` | Lo que comparte con el juego | Sí |
+| `ficha/`, `conduccion/`, `efectos/` | Los datos de cada coche, cómo se conduce, y su sonido y su humo. Open City los usa también | Sí |
 
-## De dónde sale
+## Relación con Open City
 
-car-editor se hace dentro de Open City, en [`coches/`](https://github.com/NicoRuedaA/open-city/tree/main/coches), y este repositorio es una copia para usarlo suelto. `ficha/`, `conduccion/`, `efectos/`, `crates/`, `data/` y `assets/materials/pintados/` también vienen de allí: es lo que comparte con el juego. Los cambios de los tres últimos se hacen allí. Los demás, en cualquiera de los dos: `tools/sincronizar.sh`, de Open City, los iguala.
+car-editor es independiente: no usa ni copia nada de Open City. Es el juego quien lo lleva dentro, en [`coches/`](https://github.com/NicoRuedaA/open-city/tree/main/coches). Los cambios se hacen en cualquiera de los dos sitios, y `tools/sincronizar.sh`, de Open City, los iguala.
 
 ## Para programar
 

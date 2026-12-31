@@ -17,8 +17,8 @@ python3 tools/lista.py
 
 ## De dónde sale cada cosa
 
-- `crates/`, `data/` y `assets/materials/pintados/` son de [Open City](https://github.com/NicoRuedaA/open-city): se cambian allí, no aquí.
-- Lo demás se comparte con su carpeta `coches/`. Se cambia aquí o allí, nunca en los dos a la vez, y lo iguala `tools/sincronizar.sh`, de Open City. `README.md`, `AGENTS.md` y `Cargo.toml` son solo de aquí.
+- **car-editor es independiente: no usa ni copia nada de [Open City](https://github.com/NicoRuedaA/open-city).** Es el juego quien lo lleva dentro. Si los dos necesitan algo, vive aquí.
+- Lo que hay aquí se comparte con la carpeta `coches/` del juego. Se cambia aquí o allí, nunca en los dos a la vez, y lo iguala `tools/sincronizar.sh`, de Open City. `README.md`, `AGENTS.md` y `Cargo.toml` son solo de aquí.
 - Las PR de `desde-open-city` se integran con *Create a merge commit*, no con *squash*: el script busca ese commit.
 
 ## Normas
