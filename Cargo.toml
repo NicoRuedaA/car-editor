@@ -41,8 +41,6 @@ publish = false
 # Lo que se copia de open-city, con las mismas versiones que el juego (su Cargo.toml).
 [workspace.dependencies]
 city_types = { path = "crates/city_types" }
-city_feel = { path = "crates/city_feel" }
-city_crosshair = { path = "crates/city_crosshair" }
 city_proto = { path = "crates/city_proto" }
 city_sim = { path = "crates/city_sim" }
 city_stream = { path = "crates/city_stream" }
@@ -53,6 +51,10 @@ city_procgen = { path = "crates/city_procgen" }
 car_files = { path = "ficha" }
 car_driving = { path = "conduccion" }
 car_effects = { path = "efectos" }
+# Lo que hace el protagonista: lo comparten el juego y su campo de pruebas (gameplay/README.md).
+gameplay = { path = "gameplay/protagonista" }
+city_feel = { path = "gameplay/sensaciones" }
+city_crosshair = { path = "gameplay/mira" }
 
 bevy = { version = "=0.20.1", features = ["bluenoise_texture"] }
 bevy_app = "=0.20.1"
