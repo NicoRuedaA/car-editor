@@ -2,7 +2,7 @@
 
 Programa para ver, conducir y ajustar los coches de [Open City](https://github.com/NicoRuedaA/open-city) en una explanada con líneas, sin abrir el juego. Está hecho con Rust y Bevy.
 
-Trae **[617 vehículos](docs/vehiculos.md)**: turismos, deportivos, todoterrenos, furgonetas, campers, camiones, autobuses, ambulancias, patrullas, motos, bicicletas, patinetes, maquinaria de obra, agrícola y de mina, tráileres, coches con remolque y militares. **200 modelos son de [@NecesitaTu](https://x.com/NecesitaTu)**, y se publican con su permiso; **los otros 417, de [Cdevida](https://github.com/Cdevida/vehiculos-3D-espa-a)**, con licencia CC BY 4.0 ([créditos](#créditos)). Para añadir los tuyos: [COCHES.md](https://github.com/NicoRuedaA/open-city/blob/main/docs/COCHES.md).
+Trae **[619 vehículos](docs/vehiculos.md)**: turismos, deportivos, todoterrenos, furgonetas, campers, camiones, autobuses, ambulancias, patrullas, motos, bicicletas, patinetes, maquinaria de obra, agrícola y de mina, tráileres, coches con remolque y militares. **Todos son de [Cdevida](https://github.com/Cdevida)** ([@NecesitaTu](https://x.com/NecesitaTu) en X), con licencia CC BY 4.0 ([créditos](docs/CREDITOS.md)). Para añadir los tuyos: [COCHES.md](https://github.com/NicoRuedaA/open-city/blob/main/docs/COCHES.md).
 
 ![Un SEAT 600 en el eslalon, con la lista de coches a la izquierda y los ajustes a la derecha](fotos/editor.jpg)
 
@@ -110,9 +110,9 @@ Cada parte enganchada es otro modelo dentro del coche (`listos/<coche>/remolque1
 
 | Carpeta | Qué hay | ¿En git? |
 | :--- | :--- | :--- |
-| `listos/` | Los coches | Los 617 que ya vienen, `grupos.toml` y `LEEME.txt`. Los que añadas tú, no |
+| `listos/` | Los coches | Los 619 que ya vienen, `grupos.toml` y `LEEME.txt`. Los que añadas tú, no |
 | `modelos/` | Los `.blend`: `1_original` (como venían) y `2_aligerado` (los que se editan) | No |
-| `miniaturas/` | Las fotos de la lista | Las de esos 617 |
+| `miniaturas/` | Las fotos de la lista | Las de esos 619 |
 | `copias/` | Lo que se sustituye al rehacer un modelo | No |
 | `tools/` | Los conversores de Blender | Sí, menos `ktx/` |
 | `assets/` | El cielo, y la lista de materiales del juego | Sí |
@@ -134,19 +134,16 @@ car-editor se hace dentro de Open City, en [`coches/`](https://github.com/NicoRu
 
 ## Créditos
 
-200 vehículos de `listos/` son modelos de **[@NecesitaTu](https://x.com/NecesitaTu)** (X/Twitter), de su colección «Coches 3D». Aquí van adaptados a Open City: aligerados, con tres niveles de detalle y con su ficha de conducción. La `procedencia` de cada ficha dice qué modelo es y de qué año.
-
-Los otros 417 (deportivos modernos, motos, campers, policías autonómicas, taxis, Correos, Mercadona, UME, autobuses, obra, aeropuerto, militares…) salen de **[Vehículos 3D de España](https://github.com/Cdevida/vehiculos-3D-espa-a), por Cdevida, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es)**. Se han modificado: aligerados, con tres niveles de detalle y con su ficha de conducción. Cuáles son se ve en `ESPANA` (`tools/colecciones.py`), en `tools/espana.csv`, en `tools/espana_grandes.csv` y en el `autor` de cada ficha.
+Los 619 vehículos de `listos/` salen de **[Vehículos 3D de España](https://github.com/Cdevida/vehiculos-3D-espa-a), por Cdevida ([@NecesitaTu](https://x.com/NecesitaTu) en X), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es)**. Se han modificado: aligerados, con tres niveles de detalle y con su ficha de conducción. La `procedencia` de cada ficha dice qué modelo es. Todos los créditos, en [docs/CREDITOS.md](docs/CREDITOS.md).
 
 Las motos, las bicicletas, los quads y el kart se conducen como los patinetes, cada uno con su peso, su empuje y su agarre. Solo se inclinan en las curvas los de ruedas en línea.
 
-De la misma colección faltan 99 que vuelan, navegan o van por vía: están apuntados en [docs/pendientes.md](docs/pendientes.md), para otro módulo, junto con los límites del programa.
+De la misma colección quedan fuera 99 que vuelan, navegan o van por vía. Sus originales están en [boat-editor](https://github.com/NicoRuedaA/boat-editor), [fly-editor](https://github.com/NicoRuedaA/fly-editor) y [track-editor](https://github.com/NicoRuedaA/track-editor). Los límites del programa, en [docs/pendientes.md](docs/pendientes.md).
 
 ## Licencias
 
 - **Código:** MIT o Apache 2.0, a elegir.
 - **Cielo** (`assets/materials/polyhaven/`): [Table Mountain 1 (Pure Sky)](https://polyhaven.com/a/table_mountain_1_puresky), de Greg Zaal y Jarod Guest, en Poly Haven. CC0.
-- **Los 200 coches de @NecesitaTu y sus fotos:** de [@NecesitaTu](https://x.com/NecesitaTu), publicados aquí con su permiso. **No llevan licencia libre** ni entran en la del código: para usarlos en otro sitio hay que pedírselo.
-- **Los 417 de Cdevida y sus fotos:** CC BY 4.0. Se pueden usar y modificar, también para vender, citando a Cdevida y enlazando [su repositorio](https://github.com/Cdevida/vehiculos-3D-espa-a).
+- **Los 619 vehículos y sus fotos:** CC BY 4.0. Se pueden usar y modificar, también para vender, citando a Cdevida y enlazando [su repositorio](https://github.com/Cdevida/vehiculos-3D-espa-a).
 - **Marcas:** los nombres, logotipos y distintivos son de sus dueños, que no tienen relación con este proyecto.
 - **Los coches que añadas tú** no entran en git: el `.gitignore` los deja fuera.
